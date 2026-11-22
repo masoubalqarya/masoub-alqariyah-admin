@@ -203,6 +203,8 @@ const ar = {
   orderDetails: "تفاصيل الطلب",
   items: "الأصناف",
   cash: "نقداً",
+  cardOnDelivery: "(مدى) شبكة",
+  cardOnDeliveryHint: "أحضر جهاز الشبكة عند تسليم الطلب؛ الدفع عند الاستلام.",
   card: "بطاقة",
   cashAmount: "المبلغ النقدي",
   changeAmount: "الصرف",

@@ -51,6 +51,7 @@ const CHART_COLORS = [
 ];
 
 const PAYMENT_COLORS = {
+  cardOnDelivery: "#8A776F",
   card: "#2A9D8F",
   cash: "#E9C46A",
 };
@@ -165,13 +166,16 @@ export default function AnalyticsPage() {
   // Payment breakdown (pie chart)
   const paymentBreakdown = useMemo(() => {
     let card = 0;
+    let cardOnDelivery = 0;
     let cash = 0;
     orders.forEach((o) => {
       if (o.paymentMethod === "card") card++;
+      else if (o.paymentMethod === "cardOnDelivery") cardOnDelivery++;
       else cash++;
     });
     return [
       { name: t.card, value: card, method: "card" },
+      { name: t.cardOnDelivery, value: cardOnDelivery, method: "cardOnDelivery" },
       { name: t.cash, value: cash, method: "cash" },
     ].filter((d) => d.value > 0);
   }, [orders, t]);

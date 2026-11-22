@@ -204,6 +204,8 @@ const en = {
   orderDetails: "Order Details",
   items: "Items",
   cash: "Cash",
+  cardOnDelivery: "Mada / card on collection",
+  cardOnDeliveryHint: "Bring the card terminal when handing over the order; payment is collected in person.",
   card: "Card",
   cashAmount: "Cash Amount",
   changeAmount: "Change",

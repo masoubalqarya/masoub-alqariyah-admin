@@ -352,7 +352,7 @@ Checkout supports optional notes (up to 500 characters), visible to staff and on
 
 ## Stock, featured catalog, and POS release
 
-Manage shared stock in Admin Menu (or POS Settings as an admin). Featured items and their rank are configured in Admin Menu and shown first in customer menus. Unavailable items/offers cannot be checked out; the server validates stock again. Regular mobile products require sizes; fixed offers use admin-configured sizes, while percentage offers let customers choose sizes and calculate the discounted total. POS paid orders require verified payment records; cash orders wait for a cashier to start preparation. Category routing supports several printers, including the first receipt printer, with one full receipt and routed kitchen copies. Updated client/backend rollout is required; no builds/deployments are run automatically.
+Manage shared stock in Admin Menu (or POS Settings as an admin). Featured items and their rank are configured in Admin Menu and shown first in customer menus. Unavailable items/offers cannot be checked out; the server validates stock again. Regular mobile products require sizes; fixed offers use admin-configured sizes, while percentage offers let customers choose sizes and calculate the discounted total. POS paid orders require verified payment records; cash and Mada-on-collection orders wait for a cashier to start preparation. Category routing supports several printers, including the first receipt printer, with one full receipt and routed kitchen copies. Updated client/backend rollout is required; no builds/deployments are run automatically.
 
 ## Offer pricing models
 
@@ -372,9 +372,9 @@ See [AGENTS.md](./AGENTS.md#admin-content-and-catalog-presentation) for fields, 
 
 Menu ? Arrange menu provides drag handles and up/down controls for category, per-category product, and app featured-section ordering. Save order commits the numbered list. Image editors also accept file drops. Feature a product in its edit form, then arrange it under Featured section. Normal category positions are independent of featured placement. Focused check: `node src/lib/catalog-order.test.mjs`.
 
-## Cash orders and operational updates
+## Pay-on-collection orders and operational updates
 
-Customer checkout is cash-only; online payment is informational. Customers/branch cashiers can edit quantities, notes and car details or cancel during the first 60 seconds before preparation. Active admins can correct/cancel later with a reason and immutable before/after history. The shared callables enforce ownership, branch, timing, revisions and print fences; direct client order updates are denied by the synchronized rules. Prepared-order edits require staff review and an explicit audited reprint.
+Customer checkout offers `cash` and `cardOnDelivery` ("(مدى) شبكة", collected using the employee's terminal). Online `card` remains separate and unavailable for new customer submissions. Customers/branch cashiers can edit quantities, notes and car details or cancel during the first 60 seconds before preparation. Active admins can correct/cancel later with a reason and immutable before/after history. The shared callables enforce ownership, branch, timing, revisions and print fences; direct client order updates are denied by the synchronized rules. Prepared-order edits require staff review and an explicit audited reprint.
 
 Attendance supports manual shift starts while keeping prayer references. Monthly dates default to today and one calendar month earlier; employee/date filters apply equally to the table and XLSX export. Exports contain summaries, calculated attendance, raw punches, delays and deduction minutes; no monetary rate is invented.
 
@@ -385,3 +385,7 @@ The sidebar's **Help center** opens `/help`, with Arabic/English instructions fo
 The React Joyride walkthrough highlights actual controls through 42 steps across all eleven page topics. It visits the working pages and opens the appropriate tabs automatically. Arabic/English tooltips include chapter selection, progress, previous/next and full-guide links. Skip, close or press Escape to stop; the tour never submits forms or runs operational actions. If a page cannot load, it offers retry/help instead of leaving a stuck overlay. Replay the full walkthrough from the sidebar or Help center, or start at an individual guide. First-time admins see it automatically; existing completion/skip preferences are preserved per account in this browser. Guidance is local content and does not change business data. React Joyride 3.2.0 is installed through the existing npm lockfile. Focused tour checks: `node src/lib/admin-tour.test.mjs`.
 
 Source changes do not deploy services or rules. Review the shared callable/rules/client rollout together when authorized. No builds, deployments, live changes or hardware acceptance were performed. See AGENTS.md for the contract and device limits.
+
+## Mada on collection
+
+Checkout now offers `cardOnDelivery` ("(مدى) شبكة") alongside cash. It skips cash/change entry and collects payment in person with the employee's terminal, including branch pickup. POS staff accept these orders before preparation/printing; receipts and kitchen tickets remind them to bring the terminal. Online `card` keeps its verified-payment requirement. Audited edits, retries and admin reports retain the distinction. Release updated callables and clients together; no deployment was performed. See the shared payment contract in [AGENTS.md](./AGENTS.md).

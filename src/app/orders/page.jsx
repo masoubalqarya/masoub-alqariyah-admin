@@ -241,13 +241,13 @@ export default function OrdersPage() {
                     {/* Payment & Total */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm">
-                        {order.paymentMethod === "card" ? (
+                        {order.paymentMethod === "card" || order.paymentMethod === "cardOnDelivery" ? (
                           <CreditCard className="w-4 h-4 text-blue-500" />
                         ) : (
                           <Banknote className="w-4 h-4 text-green-500" />
                         )}
                         <span>
-                          {order.paymentMethod === "card" ? t.card : t.cash}
+                          {order.paymentMethod === "cardOnDelivery" ? t.cardOnDelivery : order.paymentMethod === "card" ? t.card : t.cash}
                         </span>
                       </div>
                       <span className="font-bold text-lg">
@@ -339,8 +339,9 @@ export default function OrdersPage() {
                     {t.paymentMethod}:
                   </span>
                   <p className="font-medium">
-                    {selectedOrder.paymentMethod === "card" ? t.card : t.cash}
+                    {selectedOrder.paymentMethod === "cardOnDelivery" ? t.cardOnDelivery : selectedOrder.paymentMethod === "card" ? t.card : t.cash}
                   </p>
+                  {selectedOrder.paymentMethod === "cardOnDelivery" && <p className="mt-1 text-sm text-muted-foreground">{t.cardOnDeliveryHint}</p>}
                 </div>
                 {selectedOrder.paymentMethod === "cash" && (
                   <>

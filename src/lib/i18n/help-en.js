@@ -124,7 +124,7 @@ const help = {
       sections: [
         { title: "Choose the reporting period", body: "Select Today, This week, This month or Custom. For a custom range, enter the start and end dates. Allow the selected period to finish loading before comparing the cards or charts." },
         { title: "Read the totals correctly", body: "Total orders counts orders in the chosen period. Revenue and average order value use completed orders. The most-ordered product and top-product quantities use the period’s orders, so they are not the same measure as completed-order revenue." },
-        { title: "Compare the charts", body: "Review orders over time, the revenue chart, payment-method distribution and top products. Historical card selections may appear even though current customer checkout is cash-only. Payment method distribution describes selections and is not proof that money was collected." },
+        { title: "Compare the charts", body: "Review orders over time, the revenue chart, payment-method distribution and top products. Mada / card on collection is shown separately from cash and online cards. Payment method distribution describes selections and is not proof that money was collected." },
       ],
       troubleshooting: "If Analytics differs from the Dashboard, first compare date ranges and completed-order status; Dashboard uses recent loaded orders. If the period is empty, widen the range and verify that orders exist in Orders.",
     },
