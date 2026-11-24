@@ -57,7 +57,7 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
                 </p>
                 <p className="text-xs text-muted-foreground">{shift.active ? t.active : t.inactive}</p>
               </div>
-              <Button variant="outline" size="icon" onClick={() => onEditShift(shift)} title={t.editShift} aria-label={`${t.editShift} · ${locale === "ar" ? shift.nameAr : shift.nameEn}`}>
+              <Button variant="outline" size="icon" onClick={() => onEditShift(shift)} title={t.editShift} aria-label={`${t.editShift} ? ${locale === "ar" ? shift.nameAr : shift.nameEn}`}>
                 <Pencil className="w-4 h-4" />
               </Button>
             </div>
@@ -99,6 +99,8 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
           {error && <p className="text-sm text-destructive">{error}</p>}
         </CardContent>
       </Card>
+
+
     </div>
   );
 }

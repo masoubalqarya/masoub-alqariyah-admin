@@ -194,8 +194,9 @@
  * @property {string | null} zkUserId
  * @property {string[]} [shiftIds] Zero to two attendance templates, one Fajr and one Maghrib
  * @property {string | null} [shiftId] Legacy original assignment for older records/corrections
- * @property {number} [startOffsetMinutes] Signed minutes relative to the shift start
- * @property {number} [endOffsetMinutes] Signed minutes relative to the shift end
+ * @property {Object<string, {startOffsetMinutes: number, endOffsetMinutes: number}>} [shiftOffsets] Employee adjustments keyed by assigned shift template ID
+ * @property {number} [startOffsetMinutes] Legacy arrival adjustment, fallback for shifts without their own value
+ * @property {number} [endOffsetMinutes] Legacy departure adjustment, fallback for shifts without their own value
  * @property {number[]} [weeklyOffDays] JavaScript weekday numbers, Sunday = 0
  * @property {boolean} isActive
  * @property {import('firebase/firestore').Timestamp} createdAt

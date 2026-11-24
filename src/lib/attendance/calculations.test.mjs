@@ -7,6 +7,7 @@ import {
   dateKeysInRange,
   defaultReportPeriod,
   getAssignedShiftIds,
+  getEmployeeShiftOffsets,
   isWorkingDay,
   summarizePeriodAttendance,
   summarizeMonthlyAttendance,
@@ -125,6 +126,37 @@ const evening = {
   id: "evening", startPrayer: "Maghrib", startOffsetMinutes: 15,
   endTime: "02:00", endNextDay: true, graceMinutes: 10,
 };
+
+test("per-shift adjustments independently affect lateness and overnight departure", () => {
+  const worker = {
+    ...employee, startOffsetMinutes: 5, endOffsetMinutes: 10,
+    shiftOffsets: {
+      morning: { startOffsetMinutes: 15, endOffsetMinutes: -30 },
+      evening: { startOffsetMinutes: -10, endOffsetMinutes: 20 },
+    },
+  };
+  const rows = calculateEmployeeShiftDays({ employee: worker, shifts: [morning, evening],
+    shiftDate: "2026-10-21", prayers,
+    events: [punch("2026-10-21 05:50:00"), punch("2026-10-21 11:25:00"),
+      punch("2026-10-21 18:35:00"), punch("2026-10-22 02:15:00")],
+    now: new Date("2026-10-22T04:00:00+03:00") });
+  assert.deepEqual(rows.map((row) => timeLabel(row.expectedStart)), ["05:35", "18:20"]);
+  assert.deepEqual(rows.map((row) => timeLabel(row.expectedEnd)), ["11:30", "02:20"]);
+  assert.deepEqual(rows.map((row) => row.lateMinutes), [5, 5]);
+  assert.deepEqual(rows.map((row) => row.punchCount), [2, 2]);
+  assert.equal(summarizePeriodAttendance(rows, 10).deductibleMinutes, 10);
+});
+
+test("legacy adjustments remain defaults while explicit zero overrides them for manual shifts", () => {
+  const worker = { ...employee, startOffsetMinutes: 15, endOffsetMinutes: -30,
+    shiftOffsets: { morning: { startOffsetMinutes: 0, endOffsetMinutes: 0 } } };
+  assert.deepEqual(getEmployeeShiftOffsets(worker, "evening"), { startOffsetMinutes: 15, endOffsetMinutes: -30 });
+  const manual = { ...morning, startType: "fixed", startTime: "08:00" };
+  const window = calculateShiftWindow("2026-10-21", manual, worker);
+  assert.equal(timeLabel(window.expectedStart), "08:00");
+  assert.equal(timeLabel(window.expectedEnd), "12:00");
+  assert.deepEqual(getEmployeeShiftOffsets({}, "morning"), { startOffsetMinutes: 0, endOffsetMinutes: 0 });
+});
 
 test("report defaults to today and one calendar month earlier, clamped to month end", () => {
   assert.deepEqual(defaultReportPeriod("2026-10-21"), { start: "2026-09-21", end: "2026-10-21" });

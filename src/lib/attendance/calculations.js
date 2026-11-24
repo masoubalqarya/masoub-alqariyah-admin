@@ -66,6 +66,14 @@ export function getAssignedShiftIds(employee) {
   return [...new Set(ids.filter((id) => typeof id === "string" && id))];
 }
 
+export function getEmployeeShiftOffsets(employee, shiftId) {
+  const offsets = employee?.shiftOffsets?.[shiftId];
+  return {
+    startOffsetMinutes: offsets?.startOffsetMinutes ?? employee?.startOffsetMinutes ?? 0,
+    endOffsetMinutes: offsets?.endOffsetMinutes ?? employee?.endOffsetMinutes ?? 0,
+  };
+}
+
 export function riyadhDateTime(dateKey, time) {
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(dateKey) ||
@@ -115,10 +123,11 @@ export function calculateShiftWindow(shiftDate, shift, employee, prayers) {
   const baseEnd = riyadhDateTime(endDate, shift.endTime);
   if (!baseStart || !baseEnd) return null;
 
+  const employeeOffsets = getEmployeeShiftOffsets(employee, shift.id);
   const startOffset =
     (shift.startType === "fixed" ? 0 : Number(shift.startOffsetMinutes || 0)) +
-    Number(employee.startOffsetMinutes || 0);
-  const endOffset = Number(employee.endOffsetMinutes || 0);
+    Number(employeeOffsets.startOffsetMinutes || 0);
+  const endOffset = Number(employeeOffsets.endOffsetMinutes || 0);
   const graceMinutes = Number(shift.graceMinutes || 0);
   if (
     ![startOffset, endOffset, graceMinutes].every(Number.isFinite) ||

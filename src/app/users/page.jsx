@@ -20,7 +20,7 @@ import {
 } from "@/hooks/useEmployees";
 import { useRestaurants } from "@/hooks/useRestaurants";
 import { useAttendanceConfig } from "@/hooks/useAttendanceConfig";
-import { getAssignedShiftIds } from "@/lib/attendance/calculations";
+import { getAssignedShiftIds, getEmployeeShiftOffsets } from "@/lib/attendance/calculations";
 import { uploadAttendanceDemoSeed } from "@/lib/attendance/uploadDemoSeed";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,6 +117,7 @@ export default function UsersPage() {
     displayName: "",
     zkUserId: "",
     shiftIds: [],
+    shiftOffsets: {},
     startOffsetMinutes: 0,
     endOffsetMinutes: 0,
     weeklyOffDays: [],
@@ -152,7 +153,7 @@ export default function UsersPage() {
 
   const resetEmployeeForm = () => {
     setEmployeeFormData({
-      displayName: "", zkUserId: "", shiftIds: [],
+      displayName: "", zkUserId: "", shiftIds: [], shiftOffsets: {},
       startOffsetMinutes: 0, endOffsetMinutes: 0, weeklyOffDays: [],
     });
     setEditingEmployee(null);
@@ -169,6 +170,7 @@ export default function UsersPage() {
       displayName: employee.displayName || "",
       zkUserId: employee.zkUserId || "",
       shiftIds: getAssignedShiftIds(employee),
+      shiftOffsets: employee.shiftOffsets || {},
       startOffsetMinutes: employee.startOffsetMinutes || 0,
       endOffsetMinutes: employee.endOffsetMinutes || 0,
       weeklyOffDays: employee.weeklyOffDays || [],
@@ -691,11 +693,15 @@ export default function UsersPage() {
                 placeholder={t.optional}
               />
             </div>
-            {(["Fajr", "Maghrib"]).map((prayer) => (
-              <div key={prayer}>
-                <Label>{prayer === "Fajr" ? t.fajrShift : t.maghribShift}</Label>
+            {(["Fajr", "Maghrib"]).map((prayer) => {
+              const shiftId = employeeFormData.shiftIds.find((id) =>
+                shiftTemplates.find((shift) => shift.id === id)?.startPrayer === prayer);
+              const offsets = getEmployeeShiftOffsets(employeeFormData, shiftId);
+              return (
+              <fieldset key={prayer} className="space-y-3 rounded-lg border p-3">
+                <legend className="px-1 text-sm font-medium">{prayer === "Fajr" ? t.fajrShift : t.maghribShift}</legend>
                 <Select
-                  value={employeeFormData.shiftIds.find((id) => shiftTemplates.find((shift) => shift.id === id)?.startPrayer === prayer) || "none"}
+                  value={shiftId || "none"}
                   onValueChange={(value) => setEmployeeFormData({
                     ...employeeFormData,
                     shiftIds: [
@@ -703,7 +709,7 @@ export default function UsersPage() {
                       ...(value === "none" ? [] : [value]),
                     ],
                   })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={prayer === "Fajr" ? t.fajrShift : t.maghribShift}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">{t.noShiftAssigned}</SelectItem>
                     {shiftTemplates.filter((shift) => shift.startPrayer === prayer &&
@@ -714,24 +720,27 @@ export default function UsersPage() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            ))}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>{t.employeeStartOffset}</Label>
-                <Input type="number" value={employeeFormData.startOffsetMinutes}
-                  onChange={(event) => setEmployeeFormData({
-                    ...employeeFormData, startOffsetMinutes: event.target.value,
-                  })} />
-              </div>
-              <div>
-                <Label>{t.employeeEndOffset}</Label>
-                <Input type="number" value={employeeFormData.endOffsetMinutes}
-                  onChange={(event) => setEmployeeFormData({
-                    ...employeeFormData, endOffsetMinutes: event.target.value,
-                  })} />
-              </div>
-            </div>
+                {shiftId && <div className="grid grid-cols-2 gap-3">
+                  {(["startOffsetMinutes", "endOffsetMinutes"]).map((field) => (
+                    <div key={field}>
+                      <Label htmlFor={`employee-${prayer}-${field}`}>
+                        {field === "startOffsetMinutes" ? t.employeeStartOffset : t.employeeEndOffset}
+                      </Label>
+                      <Input id={`employee-${prayer}-${field}`} type="number" min="-1440" max="1440" step="1"
+                        value={offsets[field]}
+                        onChange={(event) => setEmployeeFormData((current) => ({
+                          ...current,
+                          shiftOffsets: {
+                            ...current.shiftOffsets,
+                            [shiftId]: { ...getEmployeeShiftOffsets(current, shiftId), [field]: event.target.value },
+                          },
+                        }))} />
+                    </div>
+                  ))}
+                </div>}
+              </fieldset>
+              );
+            })}
             <div>
               <Label>{t.weeklyOffDays}</Label>
               <p className="text-xs text-muted-foreground">{t.weeklyOffDaysHint}</p>

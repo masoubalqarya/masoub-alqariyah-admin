@@ -14,6 +14,7 @@ import {
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
+import { getEmployeeShiftOffsets } from "@/lib/attendance/calculations";
 
 function employeePayload(data, templates) {
   const startOffsetMinutes = Number(data.startOffsetMinutes || 0);
@@ -28,10 +29,20 @@ function employeePayload(data, templates) {
     (assigned.length === 2 && new Set(assigned.map((shift) => shift.startPrayer)).size !== 2)) {
     throw new Error("Select at most one Fajr shift and one Maghrib shift");
   }
+  const shiftOffsets = Object.fromEntries(shiftIds.map((id) => {
+    const offsets = getEmployeeShiftOffsets(data, id);
+    const startOffsetMinutes = Number(offsets.startOffsetMinutes || 0);
+    const endOffsetMinutes = Number(offsets.endOffsetMinutes || 0);
+    if (![startOffsetMinutes, endOffsetMinutes].every((value) => Number.isInteger(value) && Math.abs(value) <= 1440)) {
+      throw new Error("Employee offsets must be whole minutes within one day");
+    }
+    return [id, { startOffsetMinutes, endOffsetMinutes }];
+  }));
   return {
     displayName: data.displayName.trim(),
     zkUserId: data.zkUserId?.trim() || null,
     shiftIds,
+    shiftOffsets,
     startOffsetMinutes,
     endOffsetMinutes,
     weeklyOffDays: Array.isArray(data.weeklyOffDays)

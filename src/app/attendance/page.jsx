@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarCheck, Loader2, Pencil, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { CalendarCheck, Loader2, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +26,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadAttendanceReport } from "@/lib/attendance/export";
 import AttendanceSettings from "@/components/attendance/AttendanceSettings";
-import ShiftTemplateDialog from "@/components/attendance/ShiftTemplateDialog";
 import { useAuth } from "@/hooks/useAuth";
 import {
   ATTENDANCE_DEVICE_SERIAL,
@@ -190,7 +189,6 @@ export default function AttendancePage() {
   const { t, locale } = useI18n();
   const { user } = useAuth();
   const [tab, setTab] = useState("daily");
-  const [editingShift, setEditingShift] = useState(null);
   const [dateKey, setDateKey] = useState(() => getRiyadhDateKey());
   const [reportRange, setReportRange] = useState(() => defaultReportPeriod());
   const [selectedId, setSelectedId] = useState(null);
@@ -734,7 +732,7 @@ export default function AttendancePage() {
                     currentPrayer,
                   );
                   return (
-                    <div key={shift.id} className="space-y-2">
+                    <div key={shift.id}>
                       <p className="font-medium">{shiftName(shift)}</p>
                       <p className="text-sm text-muted-foreground">
                         {t.expectedStart}: {timeLabel(window?.expectedStart)} ·{" "}
@@ -742,14 +740,6 @@ export default function AttendancePage() {
                         {t.ends}: {timeLabel(window?.expectedEnd)}{" "}
                         {shift.endNextDay ? `(${t.nextDay})` : ""}
                       </p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={`${t.editShift} · ${shiftName(shift)}`}
-                        onClick={() => setEditingShift(shift)}>
-                        <Pencil className="w-4 h-4 me-2" />
-                        {t.editShift}
-                      </Button>
                     </div>
                   );
                 })}
@@ -847,7 +837,7 @@ export default function AttendancePage() {
           )}
         </TabsContent>
         <TabsContent data-tour="attendance-settings" value="settings">
-          <AttendanceSettings shifts={shifts} settings={settings} onEditShift={setEditingShift} />
+          <AttendanceSettings shifts={shifts} settings={settings} />
         </TabsContent>
       </Tabs>
       <Dialog
@@ -1025,13 +1015,6 @@ export default function AttendancePage() {
           )}
         </DialogContent>
       </Dialog>
-      {editingShift && (
-        <ShiftTemplateDialog
-          key={editingShift.id || "new"}
-          shift={editingShift.id ? editingShift : null}
-          onClose={() => setEditingShift(null)}
-        />
-      )}
       <Dialog open={prayerDialog} onOpenChange={setPrayerDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

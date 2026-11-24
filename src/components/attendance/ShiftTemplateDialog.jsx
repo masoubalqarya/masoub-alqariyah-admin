@@ -51,7 +51,7 @@ export default function ShiftTemplateDialog({ shift, onClose }) {
   return (
       <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>{shift?.id ? `${t.editShift} · ${locale === "ar" ? shift.nameAr : shift.nameEn}` : t.addShift}</DialogTitle>
+          <DialogHeader><DialogTitle>{shift?.id ? `${t.editShift} ? ${locale === "ar" ? shift.nameAr : shift.nameEn}` : t.addShift}</DialogTitle>
             <DialogDescription>{t.shiftScheduleHelp}</DialogDescription>
           </DialogHeader>
           <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
