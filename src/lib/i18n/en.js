@@ -25,6 +25,7 @@ const en = {
   prayerStart: "Prayer-based time",
   manualStartTime: "Manual start time (Riyadh)",
   referencePrayer: "Reference prayer / shift group",
+  shiftScheduleHelp: "Set this shift's start and end in Riyadh time. Changes apply to all assigned employees and recalculate attendance, including past reports. Enable next-day ending for overnight shifts.",
   reportEmployees: "Selected employees",
   noEmployeesSelected: "Select at least one employee to view or export the report.",
   selectAllEmployees: "Select all",
