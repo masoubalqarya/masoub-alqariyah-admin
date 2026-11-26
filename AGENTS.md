@@ -2,6 +2,12 @@
 
 Living project context for AI agents. Keep this file accurate; prefer it over stale assumptions.
 
+## Shared mobile and website build-your-own cards
+
+App settings includes Areeka and Masoub base-product selectors, stored as optional `appSettings/mobile.builders: {areeka: menuItemId, masoub: menuItemId}` and consumed by both mobile and website menus. Select real active catalog products; their sizes, cooking options, extras, images, prices and stock remain managed in Menu. Empty/missing links use standard IDs (`areekah`, `masoub`) or unique exact bilingual base names. Explicit deleted links never silently substitute another product; both clients render missing/inactive/out-of-stock/unpriceable targets unavailable. The form rejects duplicate explicit targets and deleted/inactive selections; catalog subscription errors disable selectors with feedback while retaining stored links for other settings saves. `useMenuItems` exposes an `error` flag. App-settings writes merge into the existing document.
+
+Both clients' cards open their existing item customizers and require size selection for builders; orders retain real item IDs and existing size/cooking/extra snapshots. Website/POS contracts, backend pricing, stock validation and print routing stay compatible. No rules, dependencies, production writes or deployment are part of this change.
+
 ## Mandatory maintenance
 
 **After every change you make in this repository, update `AGENTS.md` in the same turn** so it stays consistent with the codebase.

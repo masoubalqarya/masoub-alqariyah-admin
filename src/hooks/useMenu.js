@@ -28,6 +28,7 @@ export async function saveCatalogOrder(collectionName, ids, field = "sortOrder")
 export function useMenuItems() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, "menuItems"), (snapshot) => {
@@ -37,11 +38,12 @@ export function useMenuItems() {
       }));
       setItems(sortProducts(data, []));
       setLoading(false);
-    });
+      setError(false);
+    }, () => { setError(true); setLoading(false); });
     return unsubscribe;
   }, []);
 
-  return { items, loading };
+  return { items, loading, error };
 }
 
 export async function addMenuItem(item, gallery = []) {

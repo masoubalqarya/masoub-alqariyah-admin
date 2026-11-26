@@ -21,5 +21,5 @@ export async function saveAppSettings(settings, gallery) {
   const images = await uploadImages(gallery, "appSettings");
   await setDoc(doc(db, "appSettings", "mobile"), {
     ...settings, hero: { ...settings.hero, image: images[0] || "" },
-  });
+  }, { merge: true });
 }

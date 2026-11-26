@@ -1,5 +1,7 @@
 # Masoub AlQarya — Admin Panel
 
+App settings includes **Build-your-own cards** for the mobile and website menus' Areeka and Masoub entry points. Select each base product there, then manage its sizes, preparation options, extras, price, image and stock in Menu. Both clients use the same links. Automatic selection supports the standard base products; configure explicit links when using other product IDs/names. Missing or unavailable products disable ordering from their cards. Customized orders use the existing checkout and POS receipt/kitchen-routing contracts. This source change does not alter live settings or deploy services.
+
 A **Next.js 16** web admin panel for the **Masoub AlQarya** (معصوب القرية) food ordering business. Built with **JavaScript / JSX**, Tailwind CSS, shadcn/ui-style components, and Firebase (Firestore, Storage, Auth).
 
 Domain models are documented as **JSDoc** in `src/types/index.js` (not TypeScript).

@@ -176,6 +176,10 @@ The admin-only `/help` route inherits `AppShell` protection and provides categor
 
 Source changes do not deploy services or rules. Review the shared callable/rules/client rollout together when authorized. No builds, deployments, live changes or hardware acceptance were performed. See AGENTS.md for the contract and device limits.
 
+## Shared mobile and website build-your-own cards
+
+App settings manages optional `appSettings/mobile.builders.{areeka,masoub}` base menuItem links shared by mobile and website. Empty/missing means automatic standard ID/unique exact base-name matching; explicit deleted links never fall back. Configure sizes, cooking, extras, prices and stock on the real Menu products. Both clients open their existing item customizers and keep the shared order/printing contracts. Settings writes merge fields; menu subscription failures disable selectors with feedback and preserve links during unrelated settings saves. See [AGENTS.md](../AGENTS.md).
+
 ## Mada on collection
 
 Checkout now offers `cardOnDelivery` ("(مدى) شبكة") alongside cash. It skips cash/change entry and collects payment in person with the employee's terminal, including branch pickup. POS staff accept these orders before preparation/printing; receipts and kitchen tickets remind them to bring the terminal. Online `card` keeps its verified-payment requirement. Audited edits, retries and admin reports retain the distinction. Release updated callables and clients together; no deployment was performed. See the shared payment contract in [AGENTS.md](../AGENTS.md).

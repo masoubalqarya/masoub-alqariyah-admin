@@ -1,6 +1,14 @@
 import help from "./help-en";
 
 const en = {
+  menuBuilders: "Build-your-own cards",
+  menuBuildersHelp: "The mobile and website menus start with Areeka and Masoub cards. Both use these base product links; customers choose that product's sizes, preparation and extras. Manage its price, options, image and stock in Menu. Automatic matches the standard product ID or a unique exact base name; missing, inactive or out-of-stock products cannot be ordered.",
+  buildYourAreeka: "Build your own Areeka",
+  buildYourMasoub: "Build your own Masoub",
+  builderAutomatic: "Automatic — standard base product",
+  builderMissing: "Linked product was deleted — select a replacement",
+  builderInactive: "Inactive",
+  builderSelectionInvalid: "Choose two different active base products, or use Automatic.",
   help,
   helpCenter: "Help center",
   editOrder: "Edit order",

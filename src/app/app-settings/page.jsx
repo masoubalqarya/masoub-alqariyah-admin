@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useAppSettings, saveAppSettings } from "@/hooks/useAppSettings";
+import { useMenuItems } from "@/hooks/useMenu";
 import { validPolicy } from "@/lib/app-policy";
 import ImageGalleryEditor from "@/components/ImageGalleryEditor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,9 @@ import { Label } from "@/components/ui/label";
 const emptyPolicy = { mode: "off", version: "", url: "" };
 
 function SettingsForm({ settings }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const { items, loading: menuLoading, error: menuError } = useMenuItems();
+  const [builders, setBuilders] = useState({ areeka: "", masoub: "", ...settings.builders });
   const [hero, setHero] = useState({ titleEn: "", titleAr: "", descriptionEn: "", descriptionAr: "", ...settings.hero });
   const [gallery, setGallery] = useState(settings.hero?.image ? [settings.hero.image] : []);
   const [updates, setUpdates] = useState({ ios: { ...emptyPolicy, ...settings.updates?.ios }, android: { ...emptyPolicy, ...settings.updates?.android } });
@@ -30,9 +33,13 @@ function SettingsForm({ settings }) {
     if (hasHero && (!hero.titleEn.trim() || !hero.titleAr.trim())) {
       setFeedback(t.catalogValidation); return;
     }
+    const selected = Object.values(builders).filter(Boolean);
+    if (!menuLoading && !menuError && (new Set(selected).size !== selected.length || selected.some((id) => !items.some((item) => item.id === id && item.isActive !== false)))) {
+      setFeedback(t.builderSelectionInvalid); return;
+    }
     setSaving(true);
     try {
-      await saveAppSettings({ hero: Object.fromEntries(Object.entries(hero).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])), updates }, gallery);
+      await saveAppSettings({ hero: Object.fromEntries(Object.entries(hero).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])), updates, builders }, gallery);
       setFeedback(t.settingsSaved);
     } catch { setFeedback(t.catalogSaveFailed); }
     finally { setSaving(false); }
@@ -49,6 +56,22 @@ function SettingsForm({ settings }) {
           </div>)}
           <Label>{t.image}</Label>
           <ImageGalleryEditor images={gallery} onChange={setGallery} maxImages={1} disabled={saving} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle>{t.menuBuilders}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">{t.menuBuildersHelp}</p>
+          {menuLoading && <p role="status">{t.loading}</p>}
+          {menuError && <p role="alert">{t.catalogLoadFailed}</p>}
+          {[["areeka", t.buildYourAreeka], ["masoub", t.buildYourMasoub]].map(([key, label]) => <div key={key} className="space-y-2">
+            <Label htmlFor={`builder-${key}`}>{label}</Label>
+            <select id={`builder-${key}`} disabled={menuLoading || menuError} className="block w-full rounded border p-2" value={builders[key]} onChange={(event) => setBuilders({ ...builders, [key]: event.target.value })}>
+              <option value="">{t.builderAutomatic}</option>
+              {builders[key] && !items.some((item) => item.id === builders[key]) && <option value={builders[key]}>{t.builderMissing}</option>}
+              {items.map((item) => <option key={item.id} value={item.id} disabled={item.isActive === false}>{locale === "ar" ? item.nameAr : item.nameEn}{item.isActive === false ? ` (${t.builderInactive})` : ""}</option>)}
+            </select>
+          </div>)}
         </CardContent>
       </Card>
       <Card data-tour="app-updates">

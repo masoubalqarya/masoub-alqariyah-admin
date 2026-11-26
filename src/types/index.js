@@ -309,5 +309,6 @@ export {};
 /**
  * @typedef {Object} MobileAppSettings
  * @property {{titleEn: string, titleAr: string, descriptionEn: string, descriptionAr: string, image: string}} hero
+ * @property {{areeka?: string, masoub?: string}} [builders] Mobile build-your-own base menuItem IDs; empty/missing uses standard ID or unique exact base name. Explicit missing targets stay unavailable.
  * @property {{ios: AppUpdatePolicy, android: AppUpdatePolicy}} updates
  */
