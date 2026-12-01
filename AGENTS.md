@@ -81,6 +81,12 @@ The mobile app and website now write `fulfillmentType: "driveThrough" | "pickup"
 
 Keep the stored status pipeline unchanged: pickup `onTheWay` means **Ready for pickup** and pickup `delivered` means **Collected**. Orders offers corresponding ready/collected actions; status filters group both methods under their existing stored values. The [POS](../masoub-alqarya-pos/AGENTS.md) uses the same field in its board, receipts/kitchen tickets, and print-content checks. Coordinate schema/status changes across all four repositories. The additive field needs no new Firebase project, collection, or rules deployment.
 
+## Responsive admin layout
+
+The admin shell uses a fixed 256px sidebar only at `lg` (1024px) and above. Below that, [Sidebar](./src/components/Sidebar.jsx) provides a sticky branded header and an RTL/LTR Radix modal navigation drawer, with focus trapping, Escape/outside dismissal, scroll locking, and close-on-navigation/desktop resize. Reuse its shared navigation content; keep page content free of an unconditional sidebar margin. Walkthrough navigation steps target the mobile menu button when the desktop controls are hidden.
+
+Forms and dense ingredient/cooking rows stack below `sm`; page headers/actions wrap. Shared tabs wrap, and tables retain a readable minimum width with horizontal scrolling inside their cards. Dialogs have viewport gutters, dynamic-height limits and their own scrolling; mobile forms avoid a nested body scroller. Shared coarse-pointer styles keep text inputs at 16px and controls at least 44px high without disabling zoom. The Next.js viewport export enables safe-area insets and keyboard resizing. Preserve these conventions in both Arabic RTL and English LTR. No auth, Firebase contracts, dependencies or live data changed. Browser component-preview checks covered 320–1440px, drawer direction/focus/dismissal/resize, and short landscape dialogs; authenticated pages and real-device keyboard/safe-area behavior still need device QA.
+
 ## Tech stack
 
 | Layer       | Choice                                                                                                                                                                                                                                    |

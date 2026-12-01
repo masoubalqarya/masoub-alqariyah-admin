@@ -33,7 +33,7 @@ export default function AppShell({ children }) {
     return (
       <div
         dir={dir}
-        className="flex items-center justify-center h-screen bg-background">
+        className="flex items-center justify-center min-h-dvh bg-background">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
@@ -44,7 +44,7 @@ export default function AppShell({ children }) {
     if (user) return null;
 
     return (
-      <div dir={dir} className="min-h-screen bg-background">
+      <div dir={dir} className="min-h-dvh bg-background">
         {children}
       </div>
     );
@@ -60,7 +60,7 @@ export default function AppShell({ children }) {
     return (
       <div
         dir={dir}
-        className="flex flex-col items-center justify-center h-screen bg-background gap-4">
+        className="flex flex-col items-center justify-center min-h-dvh bg-background gap-4 p-4">
         <ShieldX className="w-16 h-16 text-destructive" />
         <h1 className="text-xl font-bold">{t.noAccessTitle}</h1>
         <p className="text-muted-foreground text-center max-w-md">
@@ -72,11 +72,11 @@ export default function AppShell({ children }) {
 
   // Dashboard layout - sidebar + content
   return (
-    <div dir={dir} className="min-h-screen bg-muted/30">
+    <div dir={dir} className="min-h-dvh bg-muted/30">
       <Sidebar />
       <AdminWalkthrough key={user.uid} userId={user.uid} />
-      <main className="ms-64 min-h-screen">
-        <div className="p-6">{children}</div>
+      <main className="min-w-0 min-h-dvh lg:ms-64">
+        <div className="admin-content p-4 sm:p-6">{children}</div>
       </main>
     </div>
   );

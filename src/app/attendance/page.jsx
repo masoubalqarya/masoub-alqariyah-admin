@@ -843,7 +843,7 @@ export default function AttendancePage() {
       <Dialog
         open={!!selectedId}
         onOpenChange={(open) => !open && setSelectedId(null)}>
-        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>
               {selectedDaily?.employee.displayName ||
@@ -1023,7 +1023,7 @@ export default function AttendancePage() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>{t.fajr}</Label>
                 <Input

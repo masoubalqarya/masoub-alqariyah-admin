@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 function Table({ className, ...props }) {
   return (
-    <div className="relative w-full overflow-auto">
+    <div tabIndex={0} className="relative w-full max-w-full overflow-x-auto overscroll-x-contain rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <table
-        className={cn("w-full caption-bottom text-sm text-start", className)}
+        className={cn("w-full min-w-[32rem] caption-bottom text-sm text-start [overflow-wrap:normal]", className)}
         {...props}
       />
     </div>

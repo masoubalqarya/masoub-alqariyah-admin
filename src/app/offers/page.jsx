@@ -186,7 +186,7 @@ export default function OffersPage() {
 
   return (
     <div data-tour-page="offers" className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 data-tour="offers-heading" className="text-2xl font-bold">{t.offersTitle}</h1>
         <Button data-tour="offers-add" onClick={openAdd}>
           <Plus className="w-4 h-4" />
@@ -319,8 +319,8 @@ export default function OffersPage() {
           <DialogHeader>
             <DialogTitle>{editingOffer ? t.editOffer : t.addOffer}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pe-2">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-4 sm:max-h-[60dvh] sm:overflow-y-auto pe-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.titleEn}</Label>
                 <Input
@@ -342,7 +342,7 @@ export default function OffersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.descriptionEn}</Label>
                 <Textarea
@@ -379,7 +379,7 @@ export default function OffersPage() {
               </Select>
             </div>
             <p className="text-sm text-muted-foreground">{percentage ? t.percentageOfferHelp : t.fixedOfferHelp}</p>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label>{percentage ? t.offerDiscountPercent : t.discount}</Label>
                 {percentage ? (

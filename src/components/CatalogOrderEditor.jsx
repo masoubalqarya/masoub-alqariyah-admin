@@ -40,7 +40,7 @@ function OrderDraft({ items, collectionName, field, scope, draft, onDraftChange,
     </div>} />}
     {changedElsewhere && <p role="alert" className="text-sm text-destructive">{t.orderChangedElsewhere}</p>}
     {feedback && <p role="status" className="text-sm">{feedback}</p>}
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button type="button" disabled={!draft || saving || !!changedElsewhere || items.length > 500} onClick={save}>{saving ? t.loading : t.saveOrder}</Button>
       <Button type="button" variant="outline" disabled={!draft || saving} onClick={reset}>{changedElsewhere ? t.reloadOrder : t.cancel}</Button>
       {draft && !changedElsewhere && <span className="text-xs text-muted-foreground">{t.unsavedOrder}</span>}

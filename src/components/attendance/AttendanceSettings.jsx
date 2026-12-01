@@ -47,7 +47,7 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
         <CardContent className="space-y-3">
           {shifts.length === 0 && <p className="text-muted-foreground">{t.noShiftTemplates}</p>}
           {shifts.map((shift) => (
-            <div key={shift.id} className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div key={shift.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
               <div>
                 <p className="font-semibold">{locale === "ar" ? shift.nameAr : shift.nameEn}</p>
                 <p className="text-sm text-muted-foreground">

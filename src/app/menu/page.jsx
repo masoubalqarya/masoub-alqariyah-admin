@@ -469,7 +469,7 @@ export default function MenuPage() {
             <div className="space-y-6">
               {categories.map((cat) => (
                 <Card key={cat.id}>
-                  <CardHeader className="flex-row items-center justify-between gap-3">
+                  <CardHeader className="flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                     <CardTitle>{locale === "ar" ? cat.nameAr : cat.nameEn}</CardTitle>
                     <Button variant="outline" size="sm" onClick={() => arrange(`category:${cat.id}`)}>{t.arrangeProducts}</Button>
                   </CardHeader>
@@ -917,7 +917,7 @@ export default function MenuPage() {
               {error}
             </div>
           )}
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pe-2">
+          <div className="space-y-4 sm:max-h-[60dvh] sm:overflow-y-auto pe-2">
             <div className="flex flex-wrap items-center gap-5 rounded-lg border p-3">
               <label className="flex items-center gap-2 text-sm">
                 <Switch checked={form.inStock} onCheckedChange={(inStock) => setForm({ ...form, inStock })} />
@@ -929,7 +929,7 @@ export default function MenuPage() {
               </label>
               {form.isFeatured && <p className="text-xs text-muted-foreground">{t.featuredOrderHelp}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.nameEn}</Label>
                 <Input
@@ -949,7 +949,7 @@ export default function MenuPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.price}</Label>
                 <Input
@@ -981,7 +981,7 @@ export default function MenuPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.descriptionEn}</Label>
                 <Textarea
@@ -1129,7 +1129,7 @@ export default function MenuPage() {
                   {t.noExtrasOptions}
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
                   {extras.map((ext) => (
                     <label
                       key={ext.id}
@@ -1183,8 +1183,8 @@ export default function MenuPage() {
               ) : (
                 <div className="space-y-2">
                   {(form.ingredients ?? []).map((ing, idx) => (
-                    <div key={idx} className="grid grid-cols-5 gap-2 items-center">
-                      <div className="col-span-2">
+                    <div key={idx} className="grid grid-cols-1 gap-2 items-center sm:grid-cols-5">
+                      <div className="sm:col-span-2">
                         <Input
                           value={ing.nameEn}
                           onChange={(e) => {
@@ -1197,7 +1197,7 @@ export default function MenuPage() {
                           className="h-8 text-sm"
                         />
                       </div>
-                      <div className="col-span-2">
+                      <div className="sm:col-span-2">
                         <Input
                           value={ing.nameAr}
                           onChange={(e) => {
@@ -1236,7 +1236,7 @@ export default function MenuPage() {
                   {t.noAllergiesOptions}
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
                   {allergyOptions.map((alg) => (
                     <label
                       key={alg.id}
@@ -1274,7 +1274,7 @@ export default function MenuPage() {
               {form.cookingOptions.map((opt, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-5 gap-2 items-end p-3 rounded-lg border bg-muted/30">
+                  className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end p-3 rounded-lg border bg-muted/30">
                   <div className="space-y-1">
                     <Label className="text-xs">{t.nameEn}</Label>
                     <Input
@@ -1473,7 +1473,7 @@ export default function MenuPage() {
                   {t.noAllergiesOptions}
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-lg border bg-muted/30">
                   {allergyOptions.map((alg) => (
                     <label
                       key={alg.id}

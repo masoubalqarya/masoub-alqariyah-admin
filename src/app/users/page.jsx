@@ -333,7 +333,7 @@ export default function UsersPage() {
   return (
     <div data-tour-page="users" className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Users className="w-7 h-7 text-primary" />
           <h1 className="text-2xl font-bold">{t.usersTitle}</h1>
@@ -360,7 +360,7 @@ export default function UsersPage() {
         <TabsContent data-tour="users-users" value="users" className="space-y-4">
           {/* Filters */}
           <div data-tour="users-filters" className="flex gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-50 max-w-sm">
+            <div className="relative w-full min-w-0 sm:flex-1 sm:min-w-50 sm:max-w-sm">
               <Search className="absolute inset-s-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 value={searchQuery}
@@ -370,7 +370,7 @@ export default function UsersPage() {
               />
             </div>
             <Select value={filterRole} onValueChange={setFilterRole}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-full sm:w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -464,7 +464,7 @@ export default function UsersPage() {
 
         {/* Employees Tab */}
         <TabsContent data-tour="users-employees" value="employees" className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col items-start justify-between gap-3 xl:flex-row xl:items-center">
             <p className="text-sm text-muted-foreground">
               {t.employeeAttendanceHint}
             </p>
@@ -660,7 +660,7 @@ export default function UsersPage() {
           setEmployeeDialogOpen(open);
           if (!open) resetEmployeeForm();
         }}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
               {editingEmployee ? t.editEmployee : t.addEmployee}
@@ -720,7 +720,7 @@ export default function UsersPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {shiftId && <div className="grid grid-cols-2 gap-3">
+                {shiftId && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(["startOffsetMinutes", "endOffsetMinutes"]).map((field) => (
                     <div key={field}>
                       <Label htmlFor={`employee-${prayer}-${field}`}>

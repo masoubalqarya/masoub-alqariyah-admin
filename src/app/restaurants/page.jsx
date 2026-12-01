@@ -125,7 +125,7 @@ export default function RestaurantsPage() {
 
   return (
     <div data-tour-page="restaurants" className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t.restaurantsTitle}</h1>
         <Button data-tour="restaurants-add" onClick={openAdd}>
           <Plus className="w-4 h-4" />
@@ -254,7 +254,7 @@ export default function RestaurantsPage() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t.nameEn}</Label>
                 <Input

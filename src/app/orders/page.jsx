@@ -126,7 +126,7 @@ export default function OrdersPage() {
       {/* Filters */}
       <div data-tour="orders-filters" className="flex flex-wrap gap-4">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder={t.filterByStatus} />
           </SelectTrigger>
           <SelectContent>
@@ -140,7 +140,7 @@ export default function OrdersPage() {
         </Select>
 
         <Select value={restaurantFilter} onValueChange={setRestaurantFilter}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder={t.filterByRestaurant} />
           </SelectTrigger>
           <SelectContent>
@@ -157,7 +157,7 @@ export default function OrdersPage() {
           type="date"
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
-          className="w-48"
+          className="w-full sm:w-48"
           dir="ltr"
         />
         {dateFilter && (
@@ -186,8 +186,8 @@ export default function OrdersPage() {
               <Card key={order.id} className="overflow-hidden">
                 <CardContent className="p-0">
                   {/* Header */}
-                  <div className="flex items-center justify-between p-4 border-b bg-muted/30">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b bg-muted/30">
+                    <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <span className="font-mono font-bold text-lg">
                         #{order.orderNumber}
                       </span>
@@ -257,7 +257,7 @@ export default function OrdersPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 p-4 border-t bg-muted/20">
+                  <div className="flex flex-wrap items-center gap-2 p-4 border-t bg-muted/20">
                     {/* View Details */}
                     <Button data-tour="order-details"
                       variant="ghost"
@@ -272,7 +272,7 @@ export default function OrdersPage() {
                         size="sm"
                         disabled={isLoading}
                         onClick={() => handleAdvanceStatus(order)}
-                        className="flex-1">
+                        className="h-auto min-h-9 flex-1 whitespace-normal">
                         {isLoading ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
@@ -302,7 +302,7 @@ export default function OrdersPage() {
       <Dialog
         open={!!selectedOrder}
         onOpenChange={(open) => !open && setSelectedOrder(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {t.orderDetails} #{selectedOrder?.orderNumber}
@@ -313,8 +313,8 @@ export default function OrdersPage() {
               <OrderChangePanel key={`${selectedOrder.id}:${selectedOrder.revision || 0}`} order={selectedOrder} admin />
               <OrderAudit orderId={selectedOrder.id} />
               {selectedOrder.notes && <p className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm"><strong>{t.orderNotes}:</strong> {selectedOrder.notes}</p>}
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="col-span-full">
                   <span className="text-muted-foreground">{t.fulfillmentMethod}:</span>
                   <p className="font-medium">{isPickup(selectedOrder) ? t.pickup : t.driveThrough}</p>
                 </div>

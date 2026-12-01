@@ -106,7 +106,7 @@ export default function DashboardPage() {
 
       {/* Recent Active Orders */}
       <Card data-tour="dashboard-recent">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle>
             {locale === "ar"
               ? "الطلبات النشطة الأخيرة"
@@ -126,8 +126,8 @@ export default function DashboardPage() {
               {activeOrders.slice(0, 5).map((order) => (
                 <div
                   key={order.id}
-                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                  <div className="flex items-center gap-4">
+                  className="flex flex-col gap-3 p-3 rounded-lg bg-muted/50 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="font-mono font-bold text-sm">
                       #{order.orderNumber}
                     </span>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
                       {isPickup(order) ? t.pickup : order.plateNumber}
                     </span>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="text-sm font-medium">
                       {formatSAR(order.total)}
                     </span>

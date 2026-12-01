@@ -53,6 +53,7 @@ Auth: email/password → load `users/{uid}` → deny if missing, `role === "user
 - Client-heavy `"use client"` pages; live data via Firestore `onSnapshot`
 - Domain hooks in `src/hooks/`: `useAuth`, `useOrders`, `useMenu`, `useOffers`, `useRestaurants`, `useUsers`, `useEmployees`, `useAttendance` (events/device/prayer range), `useAttendanceConfig`, `useAttendanceOverrides` — prefer extending these over inline Firestore in pages
 - Layout: `providers.jsx` → Auth → I18n → `AppShell`
+- Responsive shell: desktop sidebar and logical content margin only at `lg` (1024px); smaller screens use the shared Radix navigation drawer in `Sidebar.jsx`. Keep forms stacked below `sm`, headers/actions wrapping, and wide tables scrolling within their cards. Shared dialogs use dynamic viewport limits; tabs wrap. Preserve RTL/LTR, safe-area padding, 16px coarse-pointer inputs, 44px touch targets, and mobile walkthrough targets.
 - i18n: `src/lib/i18n/` (`en.js` / `ar.js`); logical CSS (`start`/`end`/`ms`/`me`), not raw `left`/`right`
 - UI: `src/components/ui/*` + `cn()` from `src/lib/utils.js`
 - Money/orders helpers: `formatSAR`, `statusColors`, `timeElapsed` in `src/lib/utils.js`

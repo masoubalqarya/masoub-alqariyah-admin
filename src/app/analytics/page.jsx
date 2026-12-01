@@ -202,20 +202,20 @@ export default function AnalyticsPage() {
           </Button>
         ))}
         {dateRange === "custom" && (
-          <div className="flex gap-2 items-center">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <Input
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
-              className="w-40"
+              className="w-full sm:w-40"
               dir="ltr"
             />
-            <span className="text-muted-foreground">-</span>
+            <span className="hidden text-muted-foreground sm:inline">-</span>
             <Input
               type="date"
               value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
-              className="w-40"
+              className="w-full sm:w-40"
               dir="ltr"
             />
           </div>

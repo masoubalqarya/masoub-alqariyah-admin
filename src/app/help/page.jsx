@@ -32,8 +32,8 @@ export default function HelpPage() {
       <header className="rounded-2xl border border-primary/15 bg-primary/5 p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div className="flex items-center gap-4">
-            <Image src="/logo.png" alt="" width={64} height={64} className="rounded-full" />
-            <div>
+            <Image src="/logo.png" alt="" width={64} height={64} className="h-12 w-12 shrink-0 rounded-full sm:h-16 sm:w-16" />
+            <div className="min-w-0">
               <h1 className="text-2xl font-bold sm:text-3xl">{t.helpCenter}</h1>
               <p className="mt-2 text-sm leading-7 text-muted-foreground">{help.subtitle}</p>
             </div>

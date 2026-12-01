@@ -48,7 +48,7 @@ Customers can choose car service or pickup inside the selected branch in the mob
 - **Image uploads** to Firebase Storage (`menuItems/`, `offers/`, `restaurants/`)
 - **Employee attendance** from a ZKTeco SenseFace 2A with an independent employee roster
 - **Order status audit trail** (`statusHistory` on order updates)
-- **Responsive** design optimized for desktop/tablet
+- **Responsive phone, tablet and desktop layouts** — mobile navigation drawer below 1024px, stacked forms/filters, wrapping tabs/actions, horizontally scrollable tables, and viewport-sized dialogs. Arabic RTL and English LTR are supported; touch inputs/controls use mobile-friendly sizes and safe-area spacing.
 
 ---
 

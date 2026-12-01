@@ -1,6 +1,9 @@
 import help from "./help-en";
 
 const en = {
+  openNavigation: "Open navigation",
+  closeNavigation: "Close navigation",
+  mainNavigation: "Main navigation",
   menuBuilders: "Build-your-own cards",
   menuBuildersHelp: "The mobile and website menus start with Areeka and Masoub cards. Both use these base product links; customers choose that product's sizes, preparation and extras. Manage its price, options, image and stock in Menu. Automatic matches the standard product ID or a unique exact base name; missing, inactive or out-of-stock products cannot be ordered.",
   buildYourAreeka: "Build your own Areeka",

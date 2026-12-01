@@ -82,7 +82,13 @@ export default function AdminWalkthrough({ userId }) {
       before: () => prepare(spec),
       // Empty/error/loading views have no record controls. Keep their guidance
       // available on the page heading instead of skipping the entire chapter.
-      target: () => document.querySelector(tourSelector(spec.target)) || document.querySelector(`[data-tour-page="${spec.page === "login" ? "dashboard" : spec.page}"] h1`),
+      target: () => {
+        const target = [...document.querySelectorAll(tourSelector(spec.target))]
+          .find((element) => element.getClientRects().length);
+        const navigationTarget = ["sidebar-nav", "language", "replay-tour"].includes(spec.target) || spec.target.startsWith("nav-");
+        return target || (navigationTarget && document.querySelector('[data-tour="mobile-navigation"]'))
+          || document.querySelector(`[data-tour-page="${spec.page === "login" ? "dashboard" : spec.page}"] h1`);
+      },
     };
   }), [prepare, t]);
 
