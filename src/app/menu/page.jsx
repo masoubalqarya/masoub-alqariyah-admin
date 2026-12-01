@@ -5,6 +5,7 @@ import ImageGalleryEditor from "@/components/ImageGalleryEditor";
 import CatalogOrderEditor from "@/components/CatalogOrderEditor";
 import { nextPosition } from "@/lib/catalog-order";
 import { uploadImages } from "@/lib/catalog-images";
+import { itemStartingPrice, sizePrice } from "@/lib/offer-pricing";
 import { useI18n } from "@/lib/i18n";
 import {
   useMenuItems,
@@ -88,7 +89,8 @@ const emptyForm = {
   availableExtras: [],
   availableSizes: [],
   sizeCalories: {},
-  sizePriceAdd: {},
+  sizePrices: {},
+  sizeImages: {},
   calories: "",
   ingredients: [],
   allergies: [],
@@ -115,7 +117,7 @@ export default function MenuPage() {
   const { t, locale } = useI18n();
   const { items, loading: itemsLoading } = useMenuItems();
   const { categories, loading: catsLoading } = useCategories();
-  const { sizes } = useSizeOptions();
+  const { sizes, loading: sizesLoading } = useSizeOptions();
   const { extras } = useExtrasOptions();
   const { allergies: allergyOptions } = useAllergiesOptions();
 
@@ -174,6 +176,7 @@ export default function MenuPage() {
   };
 
   const openEditItem = (item) => {
+    if (sizesLoading) return;
     setEditingItem(item);
     setForm({
       nameEn: item.nameEn,
@@ -186,7 +189,11 @@ export default function MenuPage() {
       availableExtras: item.availableExtras || [],
       availableSizes: item.availableSizes || [],
       sizeCalories: item.sizeCalories || {},
-      sizePriceAdd: item.sizePriceAdd || {},
+      sizePrices: Object.fromEntries((item.availableSizes || []).map((id) => {
+        const price = sizePrice(item, sizes.find((size) => size.id === id) || { id });
+        return [id, Number.isFinite(price) ? price : ""];
+      })),
+      sizeImages: item.sizeImages || {},
       calories: item.calories ?? "",
       ingredients: item.ingredients || [],
       allergies: asIdList(item.allergies),
@@ -195,7 +202,7 @@ export default function MenuPage() {
       featuredRank: Number.isFinite(item.featuredRank) ? item.featuredRank : 0,
       sortOrder: item.sortOrder ?? 0,
     });
-    setGallery(item.images || (item.image ? [item.image] : []));
+    setGallery(item.images?.length ? item.images : item.image ? [item.image] : []);
     setError("");
     setItemDialog(true);
   };
@@ -238,24 +245,35 @@ export default function MenuPage() {
       setError(t.errorCategoryRequired);
       return;
     }
-    if (form.price <= 0) {
+    const sized = form.availableSizes.length > 0;
+    const validPrice = (value) => typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 100000 && Math.abs(value * 100 - Math.round(value * 100)) < 0.000001;
+    const validCalories = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    if (!sized && !validPrice(form.price)) {
       setError(t.errorPriceRequired);
       return;
     }
-    if (form.calories === "" || form.calories === null || Number(form.calories) < 0) {
+    if (!sized && !validCalories(form.calories)) {
       setError(t.errorCaloriesRequired);
       return;
     }
-    const missingSizeKcal = (form.availableSizes || []).some(
-      (sId) => !form.sizeCalories?.[sId] && form.sizeCalories?.[sId] !== 0,
-    );
+    if (form.availableSizes.some((id) => !sizes.some((size) => size.id === id) || !validPrice(form.sizePrices[id]))) {
+      setError(t.errorSizePricesRequired);
+      return;
+    }
+    const missingSizeKcal = form.availableSizes.some((id) => !validCalories(form.sizeCalories[id]));
     if (missingSizeKcal) {
       setError(t.errorSizeCaloriesRequired);
       return;
     }
     const currentItem = items.find((item) => item.id === editingItem?.id);
+    const cheapest = [...form.availableSizes].sort((a, b) => form.sizePrices[a] - form.sizePrices[b])[0];
+    const basePrice = sized ? form.sizePrices[cheapest] : form.price;
     const orderedForm = {
       ...form,
+      // Compatibility mirrors for older clients; sizePrices is authoritative.
+      price: basePrice,
+      calories: sized ? form.sizeCalories[cheapest] : form.calories,
+      sizePriceAdd: Object.fromEntries(form.availableSizes.map((id) => [id, Math.round((form.sizePrices[id] - basePrice) * 100) / 100])),
       sortOrder: !editingItem || editingItem.category !== form.category
         ? nextPosition(items.filter((item) => item.category === form.category))
         : currentItem?.sortOrder ?? form.sortOrder,
@@ -523,13 +541,14 @@ export default function MenuPage() {
                               </p>
                               <div className="flex items-center justify-between pt-1">
                                 <span className="font-bold text-primary">
-                                  {formatSAR(item.price)}
+                                  {item.availableSizes?.length > 0 ? `${t.from} ` : ""}{formatSAR(itemStartingPrice(item, sizes) ?? 0)}
                                 </span>
                                 <div className="flex gap-1">
                                   <Button
                                     variant="ghost"
                                     size="icon"
                                     className="h-7 w-7"
+                                    disabled={sizesLoading}
                                     onClick={() => openEditItem(item)}>
                                     <Pencil className="w-3.5 h-3.5" />
                                   </Button>
@@ -950,18 +969,20 @@ export default function MenuPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
+              {form.availableSizes.length === 0 && <div className="space-y-2">
                 <Label>{t.price}</Label>
                 <Input
                   required
                   type="number"
+                  min="0.01"
+                  step="0.01"
                   value={form.price}
                   onChange={(e) =>
                     setForm({ ...form, price: Number(e.target.value) })
                   }
                   dir="ltr"
                 />
-              </div>
+              </div>}
               <div className="space-y-2">
                 <Label>{t.category}</Label>
                 <Select
@@ -1011,7 +1032,7 @@ export default function MenuPage() {
             </div>
 
             {/* Base Calories */}
-            <div className="space-y-2">
+            {form.availableSizes.length === 0 && <div className="space-y-2">
               <Label>{t.calories}</Label>
               <Input
                 required
@@ -1022,11 +1043,12 @@ export default function MenuPage() {
                 dir="ltr"
                 placeholder="e.g. 450"
               />
-            </div>
+            </div>}
 
             {/* Available Sizes */}
             <div className="space-y-3">
               <Label>{t.availableSizes}</Label>
+              <p className="text-xs text-muted-foreground">{t.sizePricingHelp}</p>
               {sizes.length === 0 ? (
                 <p className="text-xs text-muted-foreground">{t.noSizeOptions}</p>
               ) : (
@@ -1034,7 +1056,7 @@ export default function MenuPage() {
                   {sizes.map((sz) => {
                     const checked = (form.availableSizes ?? []).includes(sz.id);
                     return (
-                      <div key={sz.id} className="flex items-center gap-3">
+                      <div key={sz.id} className="space-y-3 rounded-lg border p-3">
                         <label className="flex items-center gap-2 cursor-pointer flex-1">
                           <input
                             type="checkbox"
@@ -1047,42 +1069,44 @@ export default function MenuPage() {
                                 : current.filter((id) => id !== sz.id);
                               // Remove kcal entry if unchecked
                               const updatedKcal = { ...form.sizeCalories };
-                              const updatedPriceAdd = { ...form.sizePriceAdd };
+                              const updatedPrices = { ...form.sizePrices };
+                              const updatedImages = { ...form.sizeImages };
                               if (!e.target.checked) {
                                 delete updatedKcal[sz.id];
-                                delete updatedPriceAdd[sz.id];
-                              } else if (updatedPriceAdd[sz.id] === undefined) {
-                                updatedPriceAdd[sz.id] = sz.priceAdd || 0;
+                                delete updatedPrices[sz.id];
+                                delete updatedImages[sz.id];
+                              } else {
+                                updatedPrices[sz.id] = "";
+                                updatedKcal[sz.id] = "";
                               }
                               setForm({
                                 ...form,
                                 availableSizes: updated,
                                 sizeCalories: updatedKcal,
-                                sizePriceAdd: updatedPriceAdd,
+                                sizePrices: updatedPrices,
+                                sizeImages: updatedImages,
                               });
                             }}
                           />
                           <span className="text-sm">
                             {locale === "ar" ? sz.nameAr : sz.nameEn}
-                            {sz.priceAdd > 0 && (
-                              <span className="text-muted-foreground ms-1">(+{sz.priceAdd})</span>
-                            )}
                           </span>
                         </label>
                         {checked && (
-                          <div className="flex items-center gap-2">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <label className="space-y-1 text-xs">
+                              <span>{t.sizePrice}</span>
                             <Input
                               type="number"
-                              min="0"
-                              placeholder="+SAR"
-                              className="h-7 w-16 text-xs"
+                              min="0.01"
+                              step="0.01"
                               dir="ltr"
-                              value={form.sizePriceAdd?.[sz.id] ?? ""}
+                              value={form.sizePrices?.[sz.id] ?? ""}
                               onChange={(e) =>
                                 setForm({
                                   ...form,
-                                  sizePriceAdd: {
-                                    ...form.sizePriceAdd,
+                                  sizePrices: {
+                                    ...form.sizePrices,
                                     [sz.id]:
                                       e.target.value === ""
                                         ? ""
@@ -1091,14 +1115,12 @@ export default function MenuPage() {
                                 })
                               }
                             />
-                            <span className="text-xs text-muted-foreground">
-                              {t.currency}
-                            </span>
+                            </label>
+                            <label className="space-y-1 text-xs">
+                              <span>{t.sizeCalories}</span>
                             <Input
                               type="number"
                               min="0"
-                              placeholder="kcal"
-                              className="h-7 w-20 text-xs"
                               dir="ltr"
                               value={form.sizeCalories?.[sz.id] ?? ""}
                               onChange={(e) =>
@@ -1111,7 +1133,18 @@ export default function MenuPage() {
                                 })
                               }
                             />
-                            <span className="text-xs text-muted-foreground">kcal</span>
+                            </label>
+                            <div className="space-y-1 text-xs">
+                              <Label htmlFor={`size-image-${sz.id}`}>{t.sizeImage}</Label>
+                              <Select value={gallery.includes(form.sizeImages[sz.id]) ? String(gallery.indexOf(form.sizeImages[sz.id])) : "default"}
+                                onValueChange={(value) => setForm({ ...form, sizeImages: { ...form.sizeImages, [sz.id]: value === "default" ? "" : gallery[Number(value)] } })}>
+                                <SelectTrigger id={`size-image-${sz.id}`}><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="default">{t.sizeImageDefault}</SelectItem>
+                                  {gallery.map((image, index) => <SelectItem key={index} value={String(index)}>{t.sizeImage} {index + 1}{index === 0 ? ` (${t.coverImage})` : ""}{typeof image !== "string" ? ` · ${image.name}` : ""}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                            </div>
                           </div>
                         )}
                       </div>

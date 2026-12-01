@@ -1,6 +1,11 @@
 import help from "./help-en";
 
 const en = {
+  sizePrice: "Full size price (SAR)",
+  sizeImage: "Size photo",
+  sizeImageDefault: "Cover photo",
+  sizePricingHelp: "Leave sizes unchecked for one price and calorie count. When sizes are selected, enter the full price and calories for each size; they replace the single-price fields. You can link each size to a gallery photo.",
+  errorSizePricesRequired: "Enter a positive price for every selected size (up to two decimal places).",
   openNavigation: "Open navigation",
   closeNavigation: "Close navigation",
   mainNavigation: "Main navigation",

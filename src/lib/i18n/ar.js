@@ -1,6 +1,11 @@
 import help from "./help-ar";
 
 const ar = {
+  sizePrice: "السعر الكامل للحجم (ر.س)",
+  sizeImage: "صورة الحجم",
+  sizeImageDefault: "صورة الغلاف",
+  sizePricingHelp: "اترك الأحجام دون تحديد لصنف بسعر وسعرات واحدة. عند تحديد أحجام، أدخل السعر الكامل والسعرات لكل حجم لتحل محل حقول السعر الواحد. يمكنك ربط كل حجم بصورة من معرض الصنف.",
+  errorSizePricesRequired: "أدخل سعراً أكبر من صفر لكل حجم محدد، بمنزلتين عشريتين كحد أقصى.",
   openNavigation: "فتح القائمة",
   closeNavigation: "إغلاق القائمة",
   mainNavigation: "القائمة الرئيسية",

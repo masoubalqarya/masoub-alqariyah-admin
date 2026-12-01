@@ -48,7 +48,7 @@ export function useMenuItems() {
 
 export async function addMenuItem(item, gallery = []) {
   const images = await uploadImages(gallery, "menuItems");
-  const docRef = await addDoc(collection(db, "menuItems"), { ...item, images, image: images[0] || "" });
+  const docRef = await addDoc(collection(db, "menuItems"), { ...item, sizeImages: resolveSizeImages(item, gallery, images), images, image: images[0] || "" });
   await updateDoc(docRef, { id: docRef.id });
   return docRef.id;
 }
@@ -57,8 +57,16 @@ export async function updateMenuItem(id, data, gallery) {
   const images = gallery === undefined ? undefined : await uploadImages(gallery, "menuItems");
   await updateDoc(doc(db, "menuItems", id), {
     ...data,
-    ...(images === undefined ? {} : { images, image: images[0] || "" }),
+    ...(images === undefined ? {} : { images, image: images[0] || "", sizeImages: resolveSizeImages(data, gallery, images) }),
   });
+}
+
+// Match draft File objects/URLs before upload; persist only URLs still in the gallery.
+function resolveSizeImages(item, gallery, images) {
+  return Object.fromEntries((item.availableSizes || []).flatMap((id) => {
+    const index = gallery.indexOf(item.sizeImages?.[id]);
+    return index < 0 ? [] : [[id, images[index]]];
+  }));
 }
 
 export async function deleteMenuItem(id) {

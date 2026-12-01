@@ -16,8 +16,44 @@ function optionSnapshot(option, priceAdd) {
 }
 
 function sizeAddition(item, size) {
+  if (item.sizePrices != null) {
+    // Keep the existing option snapshot shape; the cheapest size is the base.
+    const minimum = Math.min(...item.availableSizes.map((id) => moneyMinor(item.sizePrices[id])));
+    return (moneyMinor(item.sizePrices[size.id]) - minimum) / 100;
+  }
   const override = item.sizePriceAdd?.[size.id];
   return Number(override != null && override !== "" ? override : size.priceAdd ?? 0);
+}
+
+/** Full size price. Old catalogs retain base + surcharge until edited in Admin. */
+export function sizePrice(item, size) {
+  if (item.sizePrices != null) return moneyMinor(item.sizePrices[size.id]) / 100;
+  return (moneyMinor(item.price) + moneyMinor(sizeAddition(item, size))) / 100;
+}
+
+export function itemStartingPrice(item, sizes = []) {
+  const prices = item?.availableSizes?.length
+    ? sizes.filter((size) => item.availableSizes.includes(size.id)).map((size) => sizePrice(item, size))
+    : [moneyMinor(item?.price) / 100];
+  const valid = prices.filter(Number.isFinite);
+  return valid.length ? Math.min(...valid) : null;
+}
+
+/** A photo link survives reordering, but never points outside the current gallery. */
+export function itemImage(item, sizeId) {
+  const images = item.images?.length ? item.images : item.image ? [item.image] : [];
+  const linked = sizeId && item.sizeImages?.[sizeId];
+  return linked && images.includes(linked) ? linked : images[0] || "";
+}
+
+/** Per-unit calories: size replaces the base; selected extras are added once. */
+export function itemCalories(item, sizeId, extras = []) {
+  const base = item.availableSizes?.length
+    ? (sizeId ? item.sizeCalories?.[sizeId] : null)
+    : item.calories;
+  if (typeof base !== "number" || !Number.isFinite(base) || base < 0) return null;
+  return base + extras.reduce((sum, extra) => sum +
+    (typeof extra.calories === "number" && Number.isFinite(extra.calories) && extra.calories >= 0 ? extra.calories : 0), 0);
 }
 
 /** Resolve catalog prices and option snapshots from IDs, never client price additions. */
@@ -37,8 +73,8 @@ export function priceItem(item, selected, sizeOptions = [], extrasOptions = []) 
     seen.add(extra.id);
     extras.push(optionSnapshot(extra, extra.price));
   }
-  const parts = [moneyMinor(item.price), moneyMinor(sizeAdd), moneyMinor(cooking?.priceAdd || 0), ...extras.map((extra) => moneyMinor(extra.priceAdd))];
-  if (parts.some((part) => !Number.isFinite(part))) return null;
+  const parts = [moneyMinor(size ? sizePrice(item, size) : item.price), moneyMinor(cooking?.priceAdd || 0), ...extras.map((extra) => moneyMinor(extra.priceAdd))];
+  if (!Number.isFinite(sizeAdd) || parts.some((part) => !Number.isFinite(part))) return null;
   return {
     price: parts.reduce((sum, part) => sum + part, 0) / 100,
     ...(size && { selectedSize: optionSnapshot(size, sizeAdd) }),
@@ -64,8 +100,8 @@ export function offerDetails(offer, menuItems, sizeOptions = [], selectedSizes =
     if (sized ? (!size || !item.availableSizes.includes(sizeId)) : !!sizeId) return null;
     const sizeAdd = sized ? sizeAddition(item, size) : 0;
     const cooking = item.cookingOptions?.find((entry) => entry.isDefault) || item.cookingOptions?.[0];
-    const parts = [moneyMinor(item.price), moneyMinor(sizeAdd), moneyMinor(cooking?.priceAdd || 0)];
-    if (parts.some((part) => !Number.isFinite(part))) return null;
+    const parts = [moneyMinor(size ? sizePrice(item, size) : item.price), moneyMinor(cooking?.priceAdd || 0)];
+    if (!Number.isFinite(sizeAdd) || parts.some((part) => !Number.isFinite(part))) return null;
     const unitMinor = parts.reduce((sum, part) => sum + part, 0);
     originalMinor += unitMinor * line.qty;
     units += line.qty;
@@ -74,7 +110,7 @@ export function offerDetails(offer, menuItems, sizeOptions = [], selectedSizes =
       id: item.id,
       nameEn: item.nameEn || "",
       nameAr: item.nameAr || "",
-      image: item.image || offer.image || "",
+      image: itemImage(item, sizeId) || offer.image || "",
       offerLineIndex: index,
       baseQty: line.qty,
       unitMinor,
@@ -130,7 +166,7 @@ export function offerPreview(offer, menuItems, sizeOptions = [], selectedSizes =
     for (const [index, line] of (offer.items || []).entries()) {
       const item = menuItems.find((entry) => entry.id === line.menuItemId);
       const sizes = sizeOptions.filter((size) => item?.availableSizes?.includes(size.id));
-      sizes.sort((a, b) => sizeAddition(item, a) - sizeAddition(item, b));
+      sizes.sort((a, b) => sizePrice(item, a) - sizePrice(item, b));
       if (sizes[0]) choices[index] = sizes[0].id;
     }
   }
