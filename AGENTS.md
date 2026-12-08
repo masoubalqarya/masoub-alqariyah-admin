@@ -68,7 +68,7 @@ Users → Employees has an admin-only demo attendance upload action. `src/lib/at
 | **Repo path**       | `D:\Dev\React Native\clients\masoub-alqarya`                                                                                            |
 | **Agent docs**      | `AGENTS.md` in that repo (open via multi-root workspace)                                                                                |
 | **Copilot docs**    | `.github/copilot-instructions.md` in that repo                                                                                          |
-| **Owns**            | Customer ordering UI, cart, car plate, cash payment flow, Track Order, customer Auth → `customers/{uid}` (guest checkout via anonymous auth) |
+| **Owns**            | Customer ordering UI, cart, car plate, cash payment flow, Track Order, customer Auth → `customers/{uid}` (phone, email or Google) |
 | **Shared contract** | Same Firebase project; order statuses and `createOrder` payload must stay compatible with mobile `src/firebase/orders.js`               |
 
 ## Companion customer website
@@ -78,7 +78,7 @@ Users → Employees has an admin-only demo attendance upload action. `src/lib/at
 | **Repo path**       | `D:\Dev\Web\clients\masoub-alqarya-website`                                                                                                                                       |
 | **Agent docs**      | `AGENTS.md` in that repo (open via multi-root workspace)                                                                                                                          |
 | **Copilot docs**    | `.github/copilot-instructions.md` in that repo                                                                                                                                    |
-| **Owns**            | Marketing site + web drive-through ordering (guest checkout via anonymous auth; full account for `/orders`); public `/privacy`, `/terms`, `/delete-account`, and `/support` pages |
+| **Owns**            | Marketing site + web ordering (account required for new orders; legacy guest tracking); public `/privacy`, `/terms`, `/delete-account`, and `/support` pages |
 | **Shared contract** | Same Firebase project; website `src/lib/orders.js` `createOrder` must stay compatible with mobile `src/firebase/orders.js` and admin `src/types/index.js`                         |
 
 When changing order fields, statuses, menu shapes, or security rules: update **all three** repos’ docs and keep admin `src/types/index.js` aligned with mobile and website order writes.
@@ -86,6 +86,8 @@ When changing order fields, statuses, menu shapes, or security rules: update **a
 The customer website’s public privacy, terms, account-deletion, and support pages direct customer requests to `info@masoubalqariyah.com`. `/terms` covers both website and mobile-app use. Account deletion is currently an email-request flow; it does not call an admin-panel endpoint or change Firestore rules.
 
 ## Pickup and car-service orders (all four clients)
+
+Shared orders can carry optional `customerName` and `cashierName` receipt snapshots. Customer submission copies the account profile name; `posAction` saves the acting staff name on counter sales and when accepting cash/Mada orders, including acceptance through Admin. These fields are not required for existing orders and do not change the status pipeline.
 
 The mobile app and website now write `fulfillmentType: "driveThrough" | "pickup"` on the existing shared `orders`. Missing means legacy car service. Pickup is collected inside the chosen branch using the order number, with empty vehicle fields. [src/lib/fulfillment.js](./src/lib/fulfillment.js) centralizes the method check and status-label mapping. Dashboard/orders show the method; pickup details omit vehicle rows.
 
@@ -176,7 +178,7 @@ Status updates should keep the audit trail pattern in `useOrders` (`statusHistor
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `categories`, `menuItems`, `sizeOptions`, `extrasOptions`, `allergiesOptions` | Public read (mobile + website); admin write                                                                                                                                        |
 | `offers`, `restaurants`                                                       | Public read; admin write                                                                                                                                                           |
-| `orders`                                                                      | Staff read/update (cashier only own restaurant); creating customer can read own (`userId == auth.uid`); server create via authenticated `submitCustomerOrder` (including anonymous); admin delete |
+| `orders`                                                                      | Staff read/update (cashier only own restaurant); creating customer can read own (`userId == auth.uid`), including legacy guest orders; server create via authenticated `submitCustomerOrder` with a full account after rollout; admin delete |
 | `users`                                                                       | Admin manage; users may read own doc. Staff helpers use `userExists()` so missing `users/{uid}` (customers) does not deny the whole rule.                                          |
 | `shifts`                                                                      | Historical cashier clock records only; no client access or new writes                                                                                                              |
 | `employees`                                                                   | Independent attendance roster; admin read/write; optional `zkUserId`, up to two `shiftIds`, minute offsets, weekly days off                                                        |

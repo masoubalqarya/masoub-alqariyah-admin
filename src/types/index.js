@@ -135,6 +135,8 @@
 
 /**
  * @typedef {Object} Order
+ * @property {string} [customerName] Customer display name captured at checkout.
+ * @property {string} [cashierName] Staff display name captured at counter sale creation or pay-on-collection acceptance.
  * @property {number} [revision] Server revision for optimistic order edits and status audits.
  * @property {number} [printRevision] Content version for initial print IDs.
  * @property {boolean} [printReviewRequired] Staff must review old paper and explicitly reprint after a prepared-order edit.
