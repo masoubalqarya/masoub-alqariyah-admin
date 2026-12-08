@@ -303,6 +303,8 @@ Monthly Option B uses the configured threshold (default 60 minutes): `deductionA
 
 See [firestore.rules](./firestore.rules) and [storage.rules](./storage.rules) in the project root. Firestore rules are identical to the POS [firebase/firestore.rules](../masoub-alqarya-pos/firebase/firestore.rules); keep them synchronized. Active admins and branch-assigned active cashiers can update order status metadata, while order contents, receipt numbers and POS operations remain server-managed. Both applications share one deployed ruleset.
 
+Customer profile photos are uploaded by the mobile app to `customerAvatars/{uid}/avatar.jpg`. The Storage rule restricts SDK access to the signed-in non-anonymous owner and bounds uploads to JPEGs of at most 512 KiB. Publish this Storage rule before distributing the photo editor.
+
 For a rules-only rollout from the POS repository (no function build):
 
 ```sh

@@ -19,6 +19,17 @@ service firebase.storage {
         (request.resource.size <= 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*')));
     }
 
+    match /customerAvatars/{uid}/avatar.jpg {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid &&
+          request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      allow get: if isOwner();
+      allow create, update: if isOwner() &&
+        request.resource.size <= 512 * 1024 &&
+        request.resource.contentType == 'image/jpeg';
+    }
+
     // Allow admin users full access to all storage paths
     match /menuItems/{allPaths=**} {
       allow read: if true;
