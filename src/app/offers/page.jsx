@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import SendOfferPromotion from "@/components/SendOfferPromotion";
 import ImageGalleryEditor from "@/components/ImageGalleryEditor";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -261,6 +262,7 @@ export default function OffersPage() {
                   </span>
                 </div>
 
+                {offer.isActive !== false && <SendOfferPromotion offer={offer} locale={locale} />}
                 {offer.items?.length > 0 && (
                   <div className="text-xs text-muted-foreground">
                     {offer.items.map((item, i) => (

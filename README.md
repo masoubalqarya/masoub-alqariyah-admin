@@ -400,3 +400,9 @@ Source changes do not deploy services or rules. Review the shared callable/rules
 ## Mada on collection
 
 Checkout now offers `cardOnDelivery` ("(مدى) شبكة") alongside cash. It skips cash/change entry and collects payment in person with the employee's terminal, including branch pickup. POS staff accept these orders before preparation/printing; receipts and kitchen tickets remind them to bring the terminal. Online `card` keeps its verified-payment requirement. Audited edits, retries and admin reports retain the distinction. Release updated callables and clients together; no deployment was performed. See the shared payment contract in [AGENTS.md](./AGENTS.md).
+
+## Customer push notifications
+
+The customer mobile app (runtime 1.8.0) registers permitted native devices with `configureCustomerPush` in the shared Firebase project (POS Functions codebase, europe-west1). The server-only `customerPushDevices` collection associates an Expo token with its authenticated owner and language. `notifyCustomerOrder` watches existing order status transitions; it does not change orders, payments or printing. Foreground alerts are suppressed. Account → Promotion notifications controls a separate per-device opt-in; Offers → Send promotion calls `sendOfferPromotion` for an active offer and requires an active admin. Counts indicate Expo acceptance, not confirmed device delivery.
+
+For rollout, deploy the three notification functions and the updated `deleteCustomerProfile` cleanup, configure APNs and FCM v1 push credentials for the customer EAS project, and release a new native customer binary plus the admin UI. Existing binaries cannot gain native push via OTA. Test a permitted device in foreground, background and after closing the app; confirm pickup/car-service text, sign-out and marketing opt-out. No Firestore rules change is needed.
