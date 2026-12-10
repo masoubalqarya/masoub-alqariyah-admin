@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { changeExistingOrder } from "@/hooks/useOrders";
 import { changeId, changeSeconds, editGroups, initialEdit, editPatch } from "@/lib/order-edit";
+import { NO_SHOW_PILOT_REASON } from "@/lib/no-show-pilot";
+
+const pilotBranchId = process.env.NEXT_PUBLIC_NO_SHOW_PILOT_BRANCH_ID?.trim();
 
 export default function OrderChangePanel({ order, admin = false, onChanged }) {
   const { t, locale } = useI18n();
@@ -11,19 +14,33 @@ export default function OrderChangePanel({ order, admin = false, onChanged }) {
   const [mode, setMode] = useState(null);
   const [draft, setDraft] = useState(() => initialEdit(order));
   const [reason, setReason] = useState("");
+  const [noShow, setNoShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const requests = useRef(new Map());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const seconds = changeSeconds(order, now);
   const allowed = order.status !== "cancelled" && (admin || seconds > 0);
+  const noShowAvailable = mode === "cancel" && admin && !!pilotBranchId && order.restaurantId === pilotBranchId &&
+    order.source !== "counter" && (order.paymentMethod === "cash" || order.paymentMethod === "cardOnDelivery") &&
+    (order.fulfillmentType === "pickup" ? order.status === "onTheWay" : order.status === "preparing");
+  const changeReason = noShow ? NO_SHOW_PILOT_REASON : reason;
   const patch = editPatch(order, draft);
+  const canSave = allowed && !busy && (!noShow || noShowAvailable) &&
+    (mode !== "edit" || !!patch) && (!admin || !!changeReason.trim());
+  const closeForm = () => {
+    setMode(null);
+    setNoShow(false);
+    setReason("");
+    setError("");
+  };
   const save = async () => {
-    if (!allowed || busy || (mode === "edit" && !patch) || (admin && !reason.trim())) return;
+    if (!canSave) return;
     setBusy(true); setError("");
-    const key = JSON.stringify([mode, patch, reason]);
+    const submittedPatch = mode === "edit" ? patch : {};
+    const key = JSON.stringify([mode, submittedPatch, changeReason]);
     if (!requests.current.has(key)) requests.current.set(key, changeId());
-    try { await changeExistingOrder(order, mode, mode === "edit" ? patch : {}, reason, requests.current.get(key)); setMode(null); onChanged?.(); }
+    try { await changeExistingOrder(order, mode, submittedPatch, changeReason, requests.current.get(key)); closeForm(); onChanged?.(); }
     catch (failure) { setError(failure.message || t.orderChangeFailed); }
     finally { setBusy(false); }
   };
@@ -39,8 +56,10 @@ export default function OrderChangePanel({ order, admin = false, onChanged }) {
         {order.fulfillmentType !== "pickup" && ["plateNumber", "carModel", "carColor"].map((field) => <label key={field} className="block text-sm">{t[field]}<input maxLength={field === "carModel" ? 160 : 100} className="mt-1 w-full rounded border bg-background p-2" value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: event.target.value })} /></label>)}
         {patch && <p className="font-semibold">{t.total}: {(order.items.reduce((sum, item, index) => sum + Math.round(item.price * 100) * patch.quantities[index], 0) / 100).toFixed(2)} {t.sar || "SAR"}</p>}
       </> : <p>{t.confirmCancelOrder}</p>}
-      {admin && <label className="block text-sm">{t.orderChangeReason}<textarea required maxLength={500} className="mt-1 w-full rounded border bg-background p-2" value={reason} onChange={(event) => setReason(event.target.value)} /></label>}
-      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || !allowed || (mode === "edit" && !patch) || (admin && !reason.trim())} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50" onClick={save}>{busy ? t.loading : mode === "cancel" ? t.confirmCancelOrder : t.save}</button><button type="button" className="rounded-lg border px-4 py-2" onClick={() => setMode(null)}>{t.back || t.cancel}</button></div>
+      {(noShowAvailable || noShow) && <button type="button" aria-pressed={noShow} className="rounded-lg border px-4 py-2 aria-pressed:border-primary aria-pressed:bg-primary/10" onClick={() => setNoShow(!noShow)}>{t.noShowPilot}</button>}
+      {noShow && <p className="text-sm text-destructive">{noShowAvailable ? t.noShowPilotConfirm : t.noShowPilotUnavailable}</p>}
+      {admin && !noShow && <label className="block text-sm">{t.orderChangeReason}<textarea required maxLength={500} className="mt-1 w-full rounded border bg-background p-2" value={reason} onChange={(event) => setReason(event.target.value)} /></label>}
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={!canSave} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50" onClick={save}>{busy ? t.loading : noShow ? t.confirmNoShowPilot : mode === "cancel" ? t.confirmCancelOrder : t.save}</button><button type="button" className="rounded-lg border px-4 py-2" onClick={closeForm}>{t.back || t.cancel}</button></div>
     </fieldset>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;

@@ -387,6 +387,8 @@ Menu ? Arrange menu provides drag handles and up/down controls for category, per
 
 Customer checkout offers `cash` and `cardOnDelivery` ("(مدى) شبكة", collected using the employee's terminal). Online `card` remains separate and unavailable for new customer submissions. Customers/branch cashiers can edit quantities, notes and car details or cancel during the first 60 seconds before preparation. Active admins can correct/cancel later with a reason and immutable before/after history. The shared callables enforce ownership, branch, timing, revisions and print fences; direct client order updates are denied by the synchronized rules. Prepared-order edits require staff review and an explicit audited reprint.
 
+The uncollected-order pilot adds **Customer didn’t show (pilot)** to the admin Orders cancellation form for eligible cash/Mada orders at one branch. Set `NEXT_PUBLIC_NO_SHOW_PILOT_BRANCH_ID` to that branch's existing restaurant document ID before releasing the admin portal; unset it to hide the preset. The preset uses the existing cancellation callable and labels the saved reason in order change history. It does not take or refund payment. See the [POS shift runbook](../masoub-alqarya-pos/docs/no-show-pilot.md) for staff checks, reminders and tracking.
+
 Attendance supports manual shift starts while keeping prayer references. Monthly dates default to today and one calendar month earlier; employee/date filters apply equally to the table and XLSX export. Exports contain summaries, calculated attendance, raw punches, delays and deduction minutes; no monetary rate is invented.
 
 ## Walkthrough and Help center
