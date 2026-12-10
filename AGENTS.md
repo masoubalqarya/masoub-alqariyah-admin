@@ -192,6 +192,8 @@ Status updates should keep the audit trail pattern in `useOrders` (`statusHistor
 
 Security rules: root `firestore.rules` and `storage.rules`. Storage paths: `menuItems/`, `offers/`, `restaurants/`, `categories/`, `appSettings/`, and `customerAvatars/{uid}/avatar.jpg`. The avatar path allows non-anonymous owners to get and upload one JPEG (up to 512 KiB). The mobile editor stores the resulting download URL in the existing Firebase Auth/customer profile. Publish the avatar Storage rule before releasing the mobile editor; existing catalog permissions and Firestore rules are unchanged.
 
+The self-service customer deletion callable lives in the POS backend. Its server-only `customerDeletions/{uid}` marker prevents new orders and blocks customer profile/avatar writes from cached tokens during and after deletion. Deploy both rules fences before enabling the mobile/web deletion path. Preserve the synchronized POS Firestore mirror; staff accounts aren't deleted by this flow.
+
 [firestore.rules](./firestore.rules) is identical to the POS [firebase/firestore.rules](../masoub-alqarya-pos/firebase/firestore.rules); keep both synchronized. Both POS Firebase configurations use that shared policy; the separate compatibility file was removed. Direct order updates are denied; active staff use authenticated callables for status, edits and cancellation, with server-managed preparation and audit revisions. Admin deletion remains allowed. Customer creation/counters and POS operational writes remain server-only; POS reads are scoped to active staff and branch. Deploying either rules source replaces the rules for the same shared Firebase project.
 
 ## Conventions for agents
