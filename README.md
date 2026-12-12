@@ -389,7 +389,7 @@ Customer checkout offers `cash` and `cardOnDelivery` ("(مدى) شبكة", colle
 
 The uncollected-order pilot adds **Customer didn’t show (pilot)** to the admin Orders cancellation form for eligible cash/Mada orders at one branch. Set `NEXT_PUBLIC_NO_SHOW_PILOT_BRANCH_ID` to that branch's existing restaurant document ID before releasing the admin portal; unset it to hide the preset. The preset uses the existing cancellation callable and labels the saved reason in order change history. It does not take or refund payment. See the [POS shift runbook](../masoub-alqarya-pos/docs/no-show-pilot.md) for staff checks, reminders and tracking.
 
-Attendance supports manual shift starts while keeping prayer references. Monthly dates default to today and one calendar month earlier; employee/date filters apply equally to the table and XLSX export. Exports contain summaries, calculated attendance, raw punches, delays and deduction minutes; no monetary rate is invented.
+In Attendance → Settings, use **Add Shift** to create a template or the pencil next to a template to edit it. New templates default to a manual start and keep a Fajr or Maghrib reference. Monthly dates default to today and one calendar month earlier; employee/date filters apply equally to the table and XLSX export. Exports contain summaries, calculated attendance, raw punches, delays and deduction minutes; no monetary rate is invented.
 
 ## Walkthrough and Help center
 

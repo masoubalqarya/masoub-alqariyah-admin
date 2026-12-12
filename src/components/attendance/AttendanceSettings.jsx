@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import ShiftTemplateDialog from "@/components/attendance/ShiftTemplateDialog";
 import { saveAttendanceSettings } from "@/hooks/useAttendanceConfig";
 import { useI18n } from "@/lib/i18n";
 
-export default function AttendanceSettings({ shifts, settings, onEditShift }) {
+export default function AttendanceSettings({ shifts, settings }) {
   const { t, locale } = useI18n();
+  const [editingShift, setEditingShift] = useState(null);
   const [policy, setPolicy] = useState(settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -42,7 +44,7 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>{t.shiftTemplates}</CardTitle>
-          <Button onClick={() => onEditShift({})}><Plus className="w-4 h-4 me-2" />{t.addShift}</Button>
+          <Button onClick={() => setEditingShift({})}><Plus className="w-4 h-4 me-2" />{t.addShift}</Button>
         </CardHeader>
         <CardContent className="space-y-3">
           {shifts.length === 0 && <p className="text-muted-foreground">{t.noShiftTemplates}</p>}
@@ -57,7 +59,7 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
                 </p>
                 <p className="text-xs text-muted-foreground">{shift.active ? t.active : t.inactive}</p>
               </div>
-              <Button variant="outline" size="icon" onClick={() => onEditShift(shift)} title={t.editShift} aria-label={`${t.editShift} ? ${locale === "ar" ? shift.nameAr : shift.nameEn}`}>
+              <Button variant="outline" size="icon" onClick={() => setEditingShift(shift)} title={t.editShift} aria-label={`${t.editShift} ? ${locale === "ar" ? shift.nameAr : shift.nameEn}`}>
                 <Pencil className="w-4 h-4" />
               </Button>
             </div>
@@ -99,8 +101,12 @@ export default function AttendanceSettings({ shifts, settings, onEditShift }) {
           {error && <p className="text-sm text-destructive">{error}</p>}
         </CardContent>
       </Card>
-
-
+      {editingShift && (
+        <ShiftTemplateDialog
+          shift={editingShift.id ? editingShift : null}
+          onClose={() => setEditingShift(null)}
+        />
+      )}
     </div>
   );
 }
