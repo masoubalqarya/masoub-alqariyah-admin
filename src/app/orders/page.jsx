@@ -224,7 +224,7 @@ export default function OrdersPage() {
                     <div className="text-sm text-muted-foreground">
                       {order.items?.slice(0, 3).map((item, i) => (
                         <span key={i}>
-                          {locale === "ar" ? item.nameAr : item.nameEn} x
+                          {item.rewardId && (locale === "ar" ? "هدية العرض · " : "Free gift · ")}{locale === "ar" ? item.nameAr : item.nameEn} x
                           {item.quantity}
                           {i < Math.min(order.items.length, 3) - 1 ? " • " : ""}
                         </span>
@@ -312,6 +312,10 @@ export default function OrdersPage() {
             <div className="space-y-4">
               <OrderChangePanel key={`${selectedOrder.id}:${selectedOrder.revision || 0}`} order={selectedOrder} admin />
               <OrderAudit orderId={selectedOrder.id} />
+              <p className="break-all text-xs text-muted-foreground">{locale === "ar" ? "معرّف الطلب" : "Order ID"}: <bdi className="select-all">{selectedOrder.id}</bdi></p>
+              {selectedOrder.reward && <p className="font-semibold">{locale === "ar" ? "هدية العرض" : "Free gift"} · {locale === "ar"
+                ? { reserved: "محجوزة", released: "تم تحرير الحجز", wasted: "هدر", redeemed: "مسلّمة" }[selectedOrder.reward.state]
+                : selectedOrder.reward.state}</p>}
               {selectedOrder.notes && <p className="whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm"><strong>{t.orderNotes}:</strong> {selectedOrder.notes}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="col-span-full">
@@ -374,7 +378,7 @@ export default function OrdersPage() {
                       className="flex items-center justify-between p-2 rounded-md bg-muted/50">
                       <div>
                         <span className="font-medium text-sm">
-                          {locale === "ar" ? item.nameAr : item.nameEn}
+                          {item.rewardId && (locale === "ar" ? "هدية العرض · " : "Free gift · ")}{locale === "ar" ? item.nameAr : item.nameEn}
                         </span>
                         <span className="text-muted-foreground text-sm">
                           {" "}

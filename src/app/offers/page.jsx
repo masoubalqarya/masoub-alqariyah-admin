@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import RewardCampaigns from "@/components/RewardCampaigns";
 import SendOfferPromotion from "@/components/SendOfferPromotion";
 import ImageGalleryEditor from "@/components/ImageGalleryEditor";
 import { useI18n } from "@/lib/i18n";
@@ -68,6 +69,8 @@ const emptyForm = {
   discountPercent: 20,
   items: [],
   isActive: true,
+  web: true,
+  mobile: true,
 };
 
 export default function OffersPage() {
@@ -109,6 +112,8 @@ export default function OffersPage() {
       discountPercent: offer.discountPercent ?? 20,
       items: (offer.items || []).map((line) => ({ ...line })),
       isActive: offer.isActive ?? true,
+      web: offer.web !== false,
+      mobile: offer.mobile !== false,
     });
     setGallery(offer.images || (offer.image ? [offer.image] : []));
     setDialog(true);
@@ -195,6 +200,7 @@ export default function OffersPage() {
         </Button>
       </div>
 
+      <RewardCampaigns campaigns={offers.filter(offer => offer.pricingType === "reward")} menuItems={menuItems} sizes={sizeOptions} />
       {loading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -205,7 +211,7 @@ export default function OffersPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {offers.map((savedOffer) => {
+          {offers.filter(offer => offer.pricingType !== "reward").map((savedOffer) => {
             const offer = { ...savedOffer, ...offerPreview(savedOffer, menuItems, sizeOptions) };
             return (
             <Card key={offer.id} className="overflow-hidden">
@@ -262,7 +268,7 @@ export default function OffersPage() {
                   </span>
                 </div>
 
-                {offer.isActive !== false && <SendOfferPromotion offer={offer} locale={locale} />}
+                {offer.isActive !== false && offer.mobile !== false && <SendOfferPromotion offer={offer} locale={locale} />}
                 {offer.items?.length > 0 && (
                   <div className="text-xs text-muted-foreground">
                     {offer.items.map((item, i) => (
@@ -369,6 +375,10 @@ export default function OffersPage() {
             </div>
 
             <div className="space-y-2">
+              <div className="flex gap-4">
+                <label><input type="checkbox" checked={form.mobile} onChange={e => setForm({ ...form, mobile: e.target.checked })} /> {locale === "ar" ? "التطبيق" : "Mobile"}</label>
+                <label><input type="checkbox" checked={form.web} onChange={e => setForm({ ...form, web: e.target.checked })} /> {locale === "ar" ? "الموقع" : "Web"}</label>
+              </div>
               <Label>{t.offerPricingType}</Label>
               <Select value={form.pricingType} onValueChange={(pricingType) => setForm({
                 ...form, pricingType, offerPrice: 0, items: form.items.map((line) => ({ ...line, sizeId: null })),

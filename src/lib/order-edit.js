@@ -8,6 +8,7 @@ export function changeSeconds(order, now = Date.now()) {
 export function editGroups(order) {
   const groups = [];
   order.items.forEach((item, index) => {
+    if (item.rewardId) return;
     const key = item.offerGroupId || `line-${index}`;
     let group = groups.find((entry) => entry.key === key);
     if (!group) { group = { key, nameAr: item.offerTitleAr || item.nameAr, nameEn: item.offerTitleEn || item.nameEn, quantity: item.offerGroupId ? item.offerQty || 1 : item.quantity, indices: [] }; groups.push(group); }
@@ -25,6 +26,6 @@ export function editPatch(order, draft) {
     if (!/^\d+$/.test(text) || Number(text) > 999) return null;
     group.indices.forEach((index) => { quantities[index] = order.items[index].quantity * Number(text) / group.quantity; });
   }
-  if (!quantities.some((quantity) => quantity > 0) || quantities.some((quantity) => !Number.isInteger(quantity) || quantity > 999)) return null;
+  if (!quantities.some((quantity, index) => quantity > 0 && !order.items[index].rewardId) || quantities.some((quantity) => !Number.isInteger(quantity) || quantity > 999)) return null;
   return { notes: draft.notes, plateNumber: draft.plateNumber, carModel: draft.carModel, carColor: draft.carColor, itemNotes: draft.itemNotes, quantities };
 }

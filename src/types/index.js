@@ -86,7 +86,22 @@
 /**
  * @typedef {Object} Offer
  * @property {string[]} [images] Ordered gallery; first image is also saved as image.
- * @property {"fixed"|"percentage"} [pricingType] Defaults to fixed. Percentage applies only to the configured products/quantities.
+ * @property {"fixed"|"percentage"|"reward"} [pricingType] Defaults to fixed. Rewards are server-allocated, not bundles.
+ * @property {boolean} [mobile] Missing means visible for legacy offers.
+ * @property {boolean} [web] Missing means visible for legacy offers.
+ * @property {number} [startsAt] Inclusive epoch milliseconds, for rewards.
+ * @property {number} [endsAt] Exclusive epoch milliseconds.
+ * @property {string[]} [branches] Empty means all branches.
+ * @property {string} [productId]
+ * @property {string|null} [sizeId]
+ * @property {string|null} [cookingId]
+ * @property {number} [minimum] Paid subtotal in SAR.
+ * @property {number} [perPhone]
+ * @property {number} [limit]
+ * @property {number} [reserved]
+ * @property {number} [redeemed]
+ * @property {number} [wasted]
+ * @property {number} [adjustment] Net manual consumption.
  * @property {number|null} discountPercent Percentage rate, greater than 0 and less than 100, up to 2 decimals; null for fixed bundles.
  * @property {string} id
  * @property {string} titleEn
@@ -120,6 +135,7 @@
 /**
  * @typedef {Object} OrderItem
  * @property {string} [offerId]
+ * @property {string} [rewardId] Read-only zero-price campaign line; omit from reorders.
  * @property {string} [offerGroupId]
  * @property {number} [offerQty]
  * @property {number} [offerLineIndex] Index of the configured offer row; rounding may split it into two unit-price lines.

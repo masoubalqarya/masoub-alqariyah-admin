@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { saveCatalogOrder } from "@/hooks/useMenu";
 import { sortCategories, sortProducts, sortFeaturedProducts } from "@/lib/catalog-order";
+import MobileLayoutEditor from "./MobileLayoutEditor";
 import ReorderableList from "@/components/ReorderableList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,13 +64,14 @@ export default function CatalogOrderEditor({ categories, items, target, onTarget
       <label className="block space-y-2 text-sm font-medium">
         <span>{t.arrangeWhat}</span>
         <select value={target} disabled={saving} onChange={(event) => onTargetChange(event.target.value)} className="block w-full rounded-md border bg-background p-3">
+          <option value="mobile">{locale === "ar" ? "الرئيسية في التطبيق" : "Mobile homepage"}</option>
           <option value="categories">{t.categories}</option>
           <option value="featured">{t.featuredSection}</option>
           {sortedCategories.map((category) => <option key={category.id} value={`category:${category.id}`}>{t.menuItems} — {locale === "ar" ? category.nameAr : category.nameEn}</option>)}
         </select>
       </label>
-      <p className="text-sm text-muted-foreground">{scope === "featured" ? t.featuredOrderHelp : scope === "categories" ? t.categoryOrderHelp : t.productOrderHelp}</p>
-      {loading ? <p>{t.loading}</p> : <OrderDraft key={target} items={ordered} scope={scope} collectionName={scope === "categories" ? "categories" : "menuItems"} field={scope === "featured" ? "featuredRank" : "sortOrder"}
+      {target !== "mobile" && <p className="text-sm text-muted-foreground">{scope === "featured" ? t.featuredOrderHelp : scope === "categories" ? t.categoryOrderHelp : t.productOrderHelp}</p>}
+      {loading ? <p>{t.loading}</p> : target === "mobile" ? <MobileLayoutEditor categories={sortedCategories} /> : <OrderDraft key={target} items={ordered} scope={scope} collectionName={scope === "categories" ? "categories" : "menuItems"} field={scope === "featured" ? "featuredRank" : "sortOrder"}
         draft={drafts[target] || null} onDraftChange={(draft) => setDrafts((current) => ({ ...current, [target]: draft }))} onSavingChange={setSaving} />}
     </CardContent>
   </Card>;

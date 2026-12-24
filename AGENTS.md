@@ -1,5 +1,11 @@
 # AGENTS.md — Masoub AlQarya Admin Panel
 
+## Verified checkout and free-item campaigns
+
+New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, guest history and same-request recovery stay available. No App Check: the declared channel selects the offer's `mobile`/`web` visibility, not proof of origin. Missing flags on legacy bundles mean visible. Counter sales never receive rewards.
+
+Admin Offers manages `pricingType: "reward"` through `campaignAdmin`; only the server changes the global allocation. One fixed, non-editable zero-price line with `rewardId` is added by checkout, never copied to reorders. Reservations keep their original minimum and bundle policy. Prepared no-shows count as waste and consume the phone allowance. Unprepared cancellations release it. Handovers stay consumed. Private phone keys are never in order data. Mobile-only hero and ordered category/banner/carousel references live under `appSettings/mobile.homeLayout`, independent of website category ordering.
+
 ## Single-price products and size variants
 
 Products without attached sizes use one `price` and `calories` value. With `availableSizes`, Admin Menu requires each full positive SAR `sizePrices[id]` and nonnegative `sizeCalories[id]`, hiding the single-price inputs. `sizeImages[id]` optionally links to a gallery URL. Draft uploads resolve to saved URLs; reordering retains links, and removing a photo falls back to the cover. Single-price items without cooking choices retain menu quick add.
@@ -192,11 +198,11 @@ Status updates should keep the audit trail pattern in `useOrders` (`statusHistor
 | `attendanceOverrides/{employeeId}_{shiftDate}_{shiftId}`                      | Admin-written, reasoned per-shift corrections; legacy date-only docs remain readable; raw events never edited                                                                      |
 | `customers`                                                                   | Written by mobile/website on full-account sign-up (`customers/{uid}`); owner read/create/update; admin delete; not managed in this panel UI                                        |
 
-Security rules: root `firestore.rules` and `storage.rules`. Storage paths: `menuItems/`, `offers/`, `restaurants/`, `categories/`, `appSettings/`, and `customerAvatars/{uid}/avatar.jpg`. The avatar path allows non-anonymous owners to get and upload one JPEG (up to 512 KiB). The mobile editor stores the resulting download URL in the existing Firebase Auth/customer profile. Publish the avatar Storage rule before releasing the mobile editor; existing catalog permissions and Firestore rules are unchanged.
+Shared policy sources are in the POS repository under `firebase/`. Storage paths: `menuItems/`, `offers/`, `restaurants/`, `categories/`, `appSettings/`, and `customerAvatars/{uid}/avatar.jpg`. The avatar path allows non-anonymous owners to get and upload one JPEG (up to 512 KiB). The mobile editor stores the resulting download URL in the existing Firebase Auth/customer profile. Publish the avatar Storage rule before releasing the mobile editor; existing catalog permissions and Firestore rules are unchanged.
 
 The self-service customer deletion callable lives in the POS backend. Its server-only `customerDeletions/{uid}` marker prevents new orders and blocks customer profile/avatar writes from cached tokens during and after deletion. Deploy both rules fences before enabling the mobile/web deletion path. Preserve the synchronized POS Firestore mirror; staff accounts aren't deleted by this flow.
 
-[firestore.rules](./firestore.rules) is identical to the POS [firebase/firestore.rules](../masoub-alqarya-pos/firebase/firestore.rules); keep both synchronized. Both POS Firebase configurations use that shared policy; the separate compatibility file was removed. Direct order updates are denied; active staff use authenticated callables for status, edits and cancellation, with server-managed preparation and audit revisions. Admin deletion remains allowed. Customer creation/counters and POS operational writes remain server-only; POS reads are scoped to active staff and branch. Deploying either rules source replaces the rules for the same shared Firebase project.
+[POS Firestore rules](../masoub-alqarya-pos/firebase/firestore.rules) deny client order writes and protect campaign records, including against direct admin deletion. The deprecated Admin copies are no longer present.
 
 ## Conventions for agents
 

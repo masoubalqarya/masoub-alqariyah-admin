@@ -1,5 +1,11 @@
 # Masoub AlQarya — Admin Panel
 
+## Verified checkout and free-item campaigns
+
+New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, guest history and same-request recovery stay available. No App Check: the declared channel selects the offer's `mobile`/`web` visibility, not proof of origin. Missing flags on legacy bundles mean visible. Counter sales never receive rewards.
+
+Admin Offers manages `pricingType: "reward"` through `campaignAdmin`; only the server changes the global allocation. One fixed, non-editable zero-price line with `rewardId` is added by checkout, never copied to reorders. Reservations keep their original minimum and bundle policy. Prepared no-shows count as waste and consume the phone allowance. Unprepared cancellations release it. Handovers stay consumed. Private phone keys are never in order data. Mobile-only hero and ordered category/banner/carousel references live under `appSettings/mobile.homeLayout`, independent of website category ordering.
+
 ## Size pricing and photos
 
 Admin Menu supports either one price/calorie count or full prices and calories for each attached size. Each size can link to a gallery photo. Mobile/web use that photo in the customizer and cart, add preparation/extras to the selected price, and include extras and quantity in the calorie badge.
@@ -301,7 +307,7 @@ Monthly Option B uses the configured threshold (default 60 minutes): `deductionA
 
 ## Firestore Security Rules
 
-See [firestore.rules](./firestore.rules) and [storage.rules](./storage.rules) in the project root. Firestore rules are identical to the POS [firebase/firestore.rules](../masoub-alqarya-pos/firebase/firestore.rules); keep them synchronized. Active admins and branch-assigned active cashiers can update order status metadata, while order contents, receipt numbers and POS operations remain server-managed. Both applications share one deployed ruleset.
+Use the shared POS [Firestore](../masoub-alqarya-pos/firebase/firestore.rules) and [Storage](../masoub-alqarya-pos/firebase/storage.rules) policies. See [setup and manual campaign checks](../masoub-alqarya-pos/docs/campaigns.md). Campaigns are created manually and start paused. Set the mobile offer layout from Menu → ordering → Mobile homepage.
 
 Customer profile photos are uploaded by the mobile app to `customerAvatars/{uid}/avatar.jpg`. The Storage rule restricts SDK access to the signed-in non-anonymous owner and bounds uploads to JPEGs of at most 512 KiB. Publish this Storage rule before distributing the photo editor.
 
