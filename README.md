@@ -1,6 +1,10 @@
 # Masoub AlQarya — Admin Panel
 
+Local development and Vercel previews connect to `masoub-alqarya-dev`; Vercel production connects to `masoub-alqarya` using its exposed `VERCEL_ENV`. For non-Vercel production builds set `NEXT_PUBLIC_FIREBASE_ENV=production` at build time. Use a dev staff account for testing.
+
 ## Verified checkout and free-item campaigns
+
+In Menu → Ordering → Mobile homepage, use **Hide text and overlay** to show only the artwork on hero offers or on a particular inline banner or carousel. Save the layout to apply it; the artwork still opens the offer.
 
 New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, guest history and same-request recovery stay available. No App Check: the declared channel selects the offer's `mobile`/`web` visibility, not proof of origin. Missing flags on legacy bundles mean visible. Counter sales never receive rewards.
 
@@ -118,7 +122,7 @@ FIREBASE_SERVICE_ACCOUNT='{"type":"service_account","project_id":"masoub-alqarya
 Or split credentials:
 
 ```
-FIREBASE_PROJECT_ID=masoub-alqarya
+FIREBASE_PROJECT_ID=masoub-alqarya-dev
 FIREBASE_CLIENT_EMAIL=...
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 ```
@@ -295,7 +299,7 @@ The report defaults to the range from one calendar month earlier through today. 
 
 The admin-authenticated prayer-time route fetches AlAdhan's monthly city calendar (default Jeddah, Saudi Arabia, Umm Al-Qura method 4) only when needed. It caches each day in `prayerTimes` and keeps manual date overrides even when the provider configuration changes. This uses the existing server credential; no new environment variable or Firestore composite index is needed. Deploy updated `firestore.rules` before opening the new admin UI.
 
-Attendance also requires server Firebase credentials, even when browser Firebase login and other dashboard pages work. Set `FIREBASE_SERVICE_ACCOUNT_BASE64` (base64 of the shared `masoub-alqarya` service-account JSON), `FIREBASE_SERVICE_ACCOUNT` (JSON), or `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` with `FIREBASE_PROJECT_ID=masoub-alqarya`. Keep these server-only in the admin project's local environment or hosting settings; restart the development server or redeploy after changing them. Do not paste private keys into chat or commit them.
+Attendance also requires server Firebase credentials, even when browser login works. Set `FIREBASE_SERVICE_ACCOUNT_BASE64` (preferred), `FIREBASE_SERVICE_ACCOUNT` (JSON), or `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` with `FIREBASE_PROJECT_ID`. Use credentials for `masoub-alqarya-dev` locally and in Vercel Preview, and `masoub-alqarya` in Vercel Production. The server rejects credentials declaring a different project. Keep these variables server-only, and restart or redeploy after changing them.
 
 Prayer API errors distinguish 401 (missing/invalid session), 403 (account is not an active admin), and 503 (server credentials or authorization services unavailable). The client waits for Firebase Auth initialization, refreshes its token once after 401, and displays the relevant translated error. Server logs record the underlying cause without logging tokens. Changing Firestore rules cannot supply the credentials used by this API.
 
@@ -340,7 +344,7 @@ Orders are created from the **mobile app** and the **customer website**. Keep `c
 
 1. Push code to a Git repository (GitHub, GitLab, etc.)
 2. Go to [vercel.com](https://vercel.com) → **New Project** → Import repository
-3. Confirm Firebase config in `src/lib/firebase.js` (or migrate to env vars and set them in Vercel)
+3. Expose Vercel's system environment variables so `VERCEL_ENV` selects the Firebase project.
 4. Set `FIREBASE_SERVICE_ACCOUNT_BASE64` (base64 of the service-account JSON) so staff delete and ZKTeco server writes can access Firebase. Raw `FIREBASE_SERVICE_ACCOUNT` JSON is unreliable on Vercel.
 5. Set `ZKTECO_ALLOWED_SERIALS=NYU7253603435` (comma-separated for future devices).
 6. Deploy — Vercel will auto-detect Next.js and build

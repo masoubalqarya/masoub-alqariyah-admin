@@ -8,6 +8,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { useI18n } from "@/lib/i18n";
 import ReorderableList from "./ReorderableList";
 import { Button } from "./ui/button";
+import { Switch } from "./ui/switch";
 
 function OfferList({ offers, ids, onChange, single, ar }) {
   const available = ids.filter(id => offers.some(offer => offer.id === id));
@@ -36,6 +37,7 @@ export default function MobileLayoutEditor({ categories }) {
   const { offers: savedOffers, loading: loadingOffers } = useOffers();
   const { t, locale } = useI18n();
   const ar = locale === "ar";
+  const hideTextLabel = ar ? "إخفاء النص والتظليل" : "Hide text and overlay";
   const offers = savedOffers.filter(offer => offer.mobile !== false && !offer.archived);
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,12 @@ export default function MobileLayoutEditor({ categories }) {
         const ref = doc(db, "appSettings", "mobile");
         const current = (await transaction.get(ref)).data()?.homeLayout;
         if ((current?.revision || 0) !== layout.revision) throw new Error("conflict");
-        transaction.set(ref, { homeLayout: { hero: layout.hero, sections: rows, revision: revision + 1 } }, { merge: true });
+        transaction.set(ref, { homeLayout: {
+          hero: layout.hero,
+          heroHideText: layout.heroHideText === true,
+          sections: rows,
+          revision: revision + 1,
+        } }, { merge: true });
       });
       setDraft(null);
       setFeedback(t.orderSaved);
@@ -68,6 +75,10 @@ export default function MobileLayoutEditor({ categories }) {
   const stale = draft && draft.revision !== revision;
   return <fieldset disabled={busy} className="space-y-4">
     <h3 className="font-bold">{ar ? "عروض خلفية الصفحة الرئيسية" : "Homepage hero offers"}</h3>
+    <label className="flex items-center gap-2 text-sm">
+      <Switch checked={layout.heroHideText === true} onCheckedChange={heroHideText => update({ heroHideText })} />
+      {hideTextLabel}
+    </label>
     <OfferList offers={offers} ids={layout.hero} onChange={hero => update({ hero })} ar={ar} />
     <h3 className="font-bold">{ar ? "الأقسام والعروض بين الأصناف" : "Categories and inline promotions"}</h3>
     <ReorderableList items={rows} onChange={sections => update({ sections })} renderItem={row => {
@@ -87,6 +98,10 @@ export default function MobileLayoutEditor({ categories }) {
           </select>
           <Button variant="ghost" type="button" onClick={() => update({ sections: rows.filter(entry => entry.id !== row.id) })}>{ar ? "إزالة" : "Remove"}</Button>
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={row.hideText === true} onCheckedChange={hideText => edit(row.id, { hideText })} />
+          {hideTextLabel}
+        </label>
         <OfferList offers={offers} ids={row.offers} single={row.type === "banner"} onChange={ids => edit(row.id, { offers: ids })} ar={ar} />
       </div>;
     }} />

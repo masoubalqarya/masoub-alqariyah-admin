@@ -1,4 +1,5 @@
 import { createSign, createVerify } from "crypto";
+import { firebaseConfig } from "./firebase-config.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const CERTS_URL =
@@ -62,7 +63,7 @@ function parseServiceAccount(raw, source) {
   }
 }
 
-export function getCredential() {
+function readCredential() {
   const base64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
   if (base64) {
     return parseServiceAccount(base64, "FIREBASE_SERVICE_ACCOUNT_BASE64");
@@ -86,6 +87,17 @@ export function getCredential() {
   }
 
   return null;
+}
+
+export function getCredential() {
+  const credential = readCredential();
+  if (credential && credential.projectId !== firebaseConfig.projectId) {
+    throw adminError(
+      "admin/invalid-credential",
+      `Firebase Admin credentials must belong to ${firebaseConfig.projectId}.`,
+    );
+  }
+  return credential;
 }
 
 function requireCredential() {

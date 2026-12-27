@@ -1,10 +1,14 @@
 # AGENTS.md — Masoub AlQarya Admin Panel
 
+Local development and Vercel previews use `masoub-alqarya-dev`; Vercel production uses `masoub-alqarya`. Non-Vercel production builds explicitly set `NEXT_PUBLIC_FIREBASE_ENV=production`. Server tools require credentials for the same project as the browser. See [README.md](./README.md).
+
 ## Verified checkout and free-item campaigns
 
 New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, guest history and same-request recovery stay available. No App Check: the declared channel selects the offer's `mobile`/`web` visibility, not proof of origin. Missing flags on legacy bundles mean visible. Counter sales never receive rewards.
 
 Admin Offers manages `pricingType: "reward"` through `campaignAdmin`; only the server changes the global allocation. One fixed, non-editable zero-price line with `rewardId` is added by checkout, never copied to reorders. Reservations keep their original minimum and bundle policy. Prepared no-shows count as waste and consume the phone allowance. Unprepared cancellations release it. Handovers stay consumed. Private phone keys are never in order data. Mobile-only hero and ordered category/banner/carousel references live under `appSettings/mobile.homeLayout`, independent of website category ordering.
+
+In Menu → Ordering → Mobile homepage, **Hide text and overlay** applies separately to hero offer slides and each inline banner or carousel. It saves as `homeLayout.heroHideText` or the section's `hideText`. Missing flags leave the existing presentation unchanged.
 
 ## Single-price products and size variants
 
@@ -116,7 +120,7 @@ Forms and dense ingredient/cooking rows stack below `sm`; page headers/actions w
 | Paths       | `@/*` → `./src/*` (`jsconfig.json`)                                                                                                                                                                                                       |
 | Styling     | Tailwind CSS 4 + shadcn-style Radix UI under `src/components/ui/`                                                                                                                                                                         |
 | Brand color | Warm earthy primary ≈ `#8A776F` (HSL in `src/app/globals.css`)                                                                                                                                                                            |
-| Data        | Firebase client SDK (`src/lib/firebase.js` — web config currently hardcoded). Staff Auth delete and ZKTeco ingestion use Identity Toolkit / Firestore REST via `src/lib/firebaseAdmin.js` (no `firebase-admin` SDK — it breaks on Vercel) |
+| Data        | Firebase client SDK with environment selection in `src/lib/firebase-config.js`. Staff Auth delete and ZKTeco ingestion use Identity Toolkit / Firestore REST via `src/lib/firebaseAdmin.js` (no `firebase-admin` SDK — it breaks on Vercel) |
 | Walkthrough | React Joyride 3.2.0 (React 19 compatible), persistent AppShell host and localized custom tooltips |
 | Charts      | Recharts                                                                                                                                                                                                                                  |
 | Icons       | Lucide React                                                                                                                                                                                                                              |
