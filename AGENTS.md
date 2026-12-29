@@ -8,7 +8,7 @@ New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, 
 
 Admin Offers manages `pricingType: "reward"` through `campaignAdmin`; only the server changes the global allocation. One fixed, non-editable zero-price line with `rewardId` is added by checkout, never copied to reorders. Reservations keep their original minimum and bundle policy. Prepared no-shows count as waste and consume the phone allowance. Unprepared cancellations release it. Handovers stay consumed. Private phone keys are never in order data. Mobile-only hero and ordered category/banner/carousel references live under `appSettings/mobile.homeLayout`, independent of website category ordering.
 
-In Menu → Ordering → Mobile homepage, **Hide text and overlay** applies separately to hero offer slides and each inline banner or carousel. It saves as `homeLayout.heroHideText` or the section's `hideText`. Missing flags leave the existing presentation unchanged.
+In Menu → Ordering → Mobile homepage, **Hide text and overlay** applies separately to hero offer slides and each inline banner or carousel. It saves as `homeLayout.heroHideText` or the section's `hideText`. The campaign countdown and remaining gift count stay visible. Missing flags leave the existing presentation unchanged.
 
 ## Single-price products and size variants
 

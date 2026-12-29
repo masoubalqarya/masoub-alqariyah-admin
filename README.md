@@ -4,7 +4,7 @@ Local development and Vercel previews connect to `masoub-alqarya-dev`; Vercel pr
 
 ## Verified checkout and free-item campaigns
 
-In Menu → Ordering → Mobile homepage, use **Hide text and overlay** to show only the artwork on hero offers or on a particular inline banner or carousel. Save the layout to apply it; the artwork still opens the offer.
+In Menu → Ordering → Mobile homepage, use **Hide text and overlay** to hide generated offer copy and shading on hero offers or a particular inline banner or carousel. Campaigns still show the countdown and remaining gifts. Save the layout to apply it; the artwork still opens the offer.
 
 New mobile and web orders require a linked Firebase Auth phone (SMS); browsing, guest history and same-request recovery stay available. No App Check: the declared channel selects the offer's `mobile`/`web` visibility, not proof of origin. Missing flags on legacy bundles mean visible. Counter sales never receive rewards.
 
