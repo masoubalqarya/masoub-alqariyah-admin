@@ -45,6 +45,28 @@ test("morning arrival inside grace has no lateness", () => {
   assert.equal(day.lastPunch, null);
 });
 
+test("attendance counts a punch exactly two hours before the adjusted shift start", () => {
+  const [day] = calculateEmployeeShiftDays({
+    employee: { ...employee, startOffsetMinutes: 15 },
+    shifts: [{ ...morning, startType: "fixed", startTime: "01:00" }],
+    shiftDate: "2026-10-21",
+    events: [
+      punch("2026-10-20 23:14:59"),
+      punch("2026-10-20 23:15:00"),
+      punch("2026-10-21 13:29:59"),
+      punch("2026-10-21 13:30:00"),
+    ],
+    now: new Date("2026-10-21T14:00:00+03:00"),
+  });
+
+  assert.equal(day.status, "onTime");
+  assert.deepEqual(day.punches.map((event) => event.eventTimeRaw), [
+    "2026-10-20 23:15:00",
+    "2026-10-21 13:29:59",
+  ]);
+  assert.equal(summarizePeriodAttendance([day], 60).presentShifts, 1);
+});
+
 test("arrival after grace is 15 minutes late", () => {
   const day = calculateDailyAttendance({
     employee, shift: morning, shiftDate: "2026-10-21", prayers,

@@ -63,6 +63,8 @@ The public ZKTeco PUSH endpoint remains `src/app/iclock/[...path]/route.js`. It 
 
 Configurable `shiftTemplates` define manual or Fajr/Maghrib prayer-based starts, minute offset, fixed end, next-day end, and grace. `employees.shiftIds` holds up to two assignments (one Fajr and one Maghrib); legacy `shiftId` is read only when `shiftIds` is absent and remains a hint for older corrections. Users → Employees add/edit provides separate arrival/departure adjustments beneath each assigned shift. `employees.shiftOffsets` stores signed whole-minute `startOffsetMinutes` / `endOffsetMinutes` by template ID (within ±1440); calculations fall back per field to legacy employee-wide offsets, then zero. Saving normalizes offsets for assigned shifts only. `weeklyOffDays` (JS weekday 0=Sunday) applies to both. Empty days-off means every calendar day works. Inactive templates remain calculable for already-assigned employees but cannot be newly assigned. The daily table shows an employee's name once in a cell spanning their shift rows; each shift row remains independently selectable for raw punches and corrections, with its own punch and late-minute values. Overlapping buffered windows are flagged rather than double-counted. One punch never becomes a checkout. New `attendanceOverrides/{employeeId}_{shiftDate}_{shiftId}` corrections are shift-scoped and require a reason; date-only legacy corrections apply only to the original `shiftId`. Raw events stay unchanged.
 
+Daily attendance and reports count punches from two hours before the adjusted expected start (inclusive), even if the punch is on the previous calendar day. The window still closes 90 minutes after the adjusted expected end (exclusive). Expected times, grace and overlap handling are unchanged.
+
 Attendance Settings owns the shift-template dialog state. Add Shift opens a fresh manual-start draft, while the edit button opens the selected template in the same dialog and saves to its existing ID.
 
 The customizable report defaults to the range from one calendar month earlier through today, accepts an inclusive 1–366-day range, fetches all touched prayer months, and counts only completed working shifts after employee creation. It shows distinct working days and scheduled/present/missed/late shift counts. Option B sums corrected late minutes across both shifts before the threshold (`attendanceSettings/default.monthlyLateThresholdMinutes`, default 60); no SAR amount is calculated.
@@ -127,12 +129,17 @@ Forms and dense ingredient/cooking rows stack below `sm`; page headers/actions w
 
 Scripts: `npm run dev` | `build` | `start` | `lint`
 
+## Keep code simple
+
+- Choose the simplest readable implementation that meets the task goals and preserves existing behavior unless the task calls for changing it.
+- Reuse existing patterns when they fit. Avoid abstractions, branches, or dependencies that the task does not need; keep the checks required for correctness.
+
 ## Minimal validation — no builds
 
 - Use the smallest check that verifies the change. For documentation-only or cosmetic changes, review the diff; do not run lint, typecheck, or tests.
-- For code changes, start with existing editor diagnostics for changed files. Run a targeted lint check or relevant existing test only when needed. Run typecheck only when the change needs type validation; it is not mandatory for every task.
+- For code changes, start with existing editor diagnostics for changed files. Run only the tests needed to verify the change; prefer focused existing tests over full suites. Use targeted lint or typechecking only when needed.
 - Do not automatically run full-repository lint, full test suites, integration/emulator suites, Expo Doctor, dependency installation, or repeated checks. Broaden checks only for a concrete unresolved issue or an explicit user request.
-- **Do not run builds for validation:** no app/web/production/native/backend builds, EAS builds, `expo prebuild`, or bundle exports. Run a build only when the user explicitly requests building or shipping as the task itself.
+- **Do not run builds unless the user explicitly asks for a build or release that requires one.** This includes app, web, native, backend, and EAS builds, plus `expo prebuild` and bundle exports.
 - Stop after the minimal relevant check passes. Report what was checked and any material limitation; do not fix unrelated baseline failures.
 
 **Client mirror:** pushes to `main` on `Hadionly/masoub-alqarya-admin-panel` sync to `masoubalqarya/masoub-alqariyah-admin` via `.github/workflows/sync-client.yml` (`CLIENT_GITHUB_TOKEN` secret).

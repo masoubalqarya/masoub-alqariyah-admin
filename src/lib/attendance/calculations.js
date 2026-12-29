@@ -1,6 +1,7 @@
 export const RIYADH_TIMEZONE = "Asia/Riyadh";
 const RIYADH_OFFSET = "+03:00";
-const PUNCH_WINDOW_BUFFER_MINUTES = 90;
+const EARLY_PUNCH_WINDOW_MINUTES = 120;
+const LATE_PUNCH_WINDOW_MINUTES = 90;
 
 export function dateKeyInRiyadh(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en", {
@@ -144,10 +145,10 @@ export function calculateShiftWindow(shiftDate, shift, employee, prayers) {
     expectedEnd,
     graceDeadline: new Date(expectedStart.getTime() + graceMinutes * 60_000),
     windowStart: new Date(
-      expectedStart.getTime() - PUNCH_WINDOW_BUFFER_MINUTES * 60_000,
+      expectedStart.getTime() - EARLY_PUNCH_WINDOW_MINUTES * 60_000,
     ),
     windowEnd: new Date(
-      expectedEnd.getTime() + PUNCH_WINDOW_BUFFER_MINUTES * 60_000,
+      expectedEnd.getTime() + LATE_PUNCH_WINDOW_MINUTES * 60_000,
     ),
   };
 }
