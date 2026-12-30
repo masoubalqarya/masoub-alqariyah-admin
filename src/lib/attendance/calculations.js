@@ -295,7 +295,7 @@ export function calculateEmployeeShiftDays({
   });
 }
 
-export function summarizePeriodAttendance(days, thresholdMinutes) {
+export function summarizePeriodAttendance(days, thresholdMinutes, hourlyRate) {
   const eligible = days.filter(
     (day) => day && !["conflict", "pending", "inProgress"].includes(day.status),
   );
@@ -305,6 +305,14 @@ export function summarizePeriodAttendance(days, thresholdMinutes) {
   );
   const threshold = Math.max(0, Number(thresholdMinutes) || 0);
   const deductionApplies = totalLateMinutes >= threshold;
+  const deductibleMinutes = deductionApplies ? totalLateMinutes : 0;
+  const deductibleHours = Math.floor(deductibleMinutes / 60);
+  let monthlyDeductionSar = 0;
+  if (deductibleHours > 0) {
+    monthlyDeductionSar = Number.isFinite(hourlyRate) && hourlyRate >= 0
+      ? deductibleHours * Math.round(hourlyRate * 100) / 100
+      : null;
+  }
   return {
     workingDays: new Set(eligible.map((day) => day.shiftDate)).size,
     scheduledShifts: eligible.length,
@@ -314,7 +322,9 @@ export function summarizePeriodAttendance(days, thresholdMinutes) {
     totalLateMinutes,
     thresholdMinutes: threshold,
     deductionApplies,
-    deductibleMinutes: deductionApplies ? totalLateMinutes : 0,
+    deductibleMinutes,
+    deductibleHours,
+    monthlyDeductionSar,
   };
 }
 

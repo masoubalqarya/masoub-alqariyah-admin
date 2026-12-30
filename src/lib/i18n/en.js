@@ -1,4 +1,4 @@
-import help from "./help-en";
+import help from "./help-en.js";
 
 const en = {
   sizePrice: "Full size price (SAR)",
@@ -57,8 +57,8 @@ const en = {
   exportFilters: "Report filters",
   reportFilter: "Filter",
   reportValue: "Value",
-  exportDeductionNote: "Deduction unit",
-  deductionMinutesOnly: "Deductions are calculated in minutes. No monetary deduction rate is configured.",
+  exportDeductionNote: "Deduction calculation",
+  deductionCalculation: "The SAR deduction is based on whole deductible hours × the employee’s current hourly rate.",
   summaryTotal: "Total",
   zkUserId: "Device employee ID",
   attendanceStatus: "Attendance status",
@@ -366,6 +366,7 @@ const en = {
   employeeName: "Employee Name",
   addEmployee: "Add Employee",
   editEmployee: "Edit Employee",
+  employeeHourlyRate: "Hourly Rate (SAR)",
   attendanceDeviceId: "Attendance Device ID",
   employeeAttendanceHint:
     "Manage employees and map them to the attendance device.",
@@ -455,7 +456,9 @@ const en = {
   absentDays: "Absent Days",
   lateDays: "Late Days",
   totalLateMinutes: "Total Late Minutes",
-  deductibleMinutes: "Deductible Minutes",
+  deductibleHours: "Deductible Hours",
+  monthlyDeductionSar: "Monthly Deduction (SAR)",
+  hourlyRateNotSet: "Hourly rate not set",
   deductionStatus: "Deduction Status",
   deductionApplies: "Deduction Applies",
   noDeduction: "No Deduction",
@@ -480,7 +483,7 @@ const en = {
   prayerCountry: "Prayer country",
   prayerMethod: "Calculation method",
   deductionPolicyExplanation:
-    "Once total lateness reaches the threshold, all late minutes become deductible. No salary amount is calculated.",
+    "Once total lateness reaches the threshold, all late minutes become deductible. Set each hourly rate in Users → Employees.",
   invalidShiftConfiguration:
     "Enter both shift names, a valid end time, offsets, and grace period.",
   invalidAttendancePolicy:

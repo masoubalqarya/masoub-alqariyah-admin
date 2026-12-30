@@ -144,6 +144,17 @@ for (const [late, applies, deductible] of [
   });
 }
 
+test("period deductions use only whole deductible hours", () => {
+  const days = [{ shiftDate: "2026-10-21", lateMinutes: 90 }];
+  const summary = summarizePeriodAttendance(days, 60, 20);
+  assert.equal(summary.deductibleHours, 1);
+  assert.equal(summary.monthlyDeductionSar, 20);
+  assert.equal(summarizePeriodAttendance([{ lateMinutes: 59 }], 30, 20).monthlyDeductionSar, 0);
+  assert.equal(summarizePeriodAttendance(days, 91).monthlyDeductionSar, 0);
+  assert.equal(summarizePeriodAttendance(days, 60).monthlyDeductionSar, null);
+  assert.equal(summarizePeriodAttendance(days, 60, 0).monthlyDeductionSar, 0);
+});
+
 const evening = {
   id: "evening", startPrayer: "Maghrib", startOffsetMinutes: 15,
   endTime: "02:00", endNextDay: true, graceMinutes: 10,

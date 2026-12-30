@@ -17,6 +17,12 @@ import { db } from "@/lib/firebase";
 import { getEmployeeShiftOffsets } from "@/lib/attendance/calculations";
 
 function employeePayload(data, templates) {
+  const hourlyRate = data.hourlyRate === "" || data.hourlyRate == null
+    ? null
+    : Number(data.hourlyRate);
+  if (hourlyRate !== null && (!Number.isFinite(hourlyRate) || hourlyRate < 0)) {
+    throw new Error("Employee hourly rate must be nonnegative");
+  }
   const startOffsetMinutes = Number(data.startOffsetMinutes || 0);
   const endOffsetMinutes = Number(data.endOffsetMinutes || 0);
   if (![startOffsetMinutes, endOffsetMinutes].every((value) => Number.isInteger(value) && Math.abs(value) <= 1440)) {
@@ -41,6 +47,7 @@ function employeePayload(data, templates) {
   return {
     displayName: data.displayName.trim(),
     zkUserId: data.zkUserId?.trim() || null,
+    hourlyRate,
     shiftIds,
     shiftOffsets,
     startOffsetMinutes,

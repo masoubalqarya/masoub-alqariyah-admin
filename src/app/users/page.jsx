@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -96,6 +96,7 @@ export default function UsersPage() {
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [employeeDeleteTarget, setEmployeeDeleteTarget] = useState(null);
   const [employeeSaving, setEmployeeSaving] = useState(false);
+  const hourlyRateInput = useRef(null);
   const [demoConfirmOpen, setDemoConfirmOpen] = useState(false);
   const [demoUploading, setDemoUploading] = useState(false);
   const [demoMorningShiftId, setDemoMorningShiftId] = useState("");
@@ -116,6 +117,7 @@ export default function UsersPage() {
   const [employeeFormData, setEmployeeFormData] = useState({
     displayName: "",
     zkUserId: "",
+    hourlyRate: "",
     shiftIds: [],
     shiftOffsets: {},
     startOffsetMinutes: 0,
@@ -153,7 +155,7 @@ export default function UsersPage() {
 
   const resetEmployeeForm = () => {
     setEmployeeFormData({
-      displayName: "", zkUserId: "", shiftIds: [], shiftOffsets: {},
+      displayName: "", zkUserId: "", hourlyRate: "", shiftIds: [], shiftOffsets: {},
       startOffsetMinutes: 0, endOffsetMinutes: 0, weeklyOffDays: [],
     });
     setEditingEmployee(null);
@@ -169,6 +171,7 @@ export default function UsersPage() {
     setEmployeeFormData({
       displayName: employee.displayName || "",
       zkUserId: employee.zkUserId || "",
+      hourlyRate: employee.hourlyRate ?? "",
       shiftIds: getAssignedShiftIds(employee),
       shiftOffsets: employee.shiftOffsets || {},
       startOffsetMinutes: employee.startOffsetMinutes || 0,
@@ -246,6 +249,7 @@ export default function UsersPage() {
 
   const handleEmployeeSave = async () => {
     if (!employeeFormData.displayName.trim()) return;
+    if (!hourlyRateInput.current.reportValidity()) return;
 
     const mappedId = employeeFormData.zkUserId.trim();
     if (mappedId && employees.some((item) =>
@@ -689,6 +693,22 @@ export default function UsersPage() {
                     ...employeeFormData,
                     zkUserId: event.target.value,
                   })
+                }
+                placeholder={t.optional}
+              />
+            </div>
+            <div>
+              <Label htmlFor="employee-hourly-rate">{t.employeeHourlyRate}</Label>
+              <Input
+                ref={hourlyRateInput}
+                id="employee-hourly-rate"
+                dir="ltr"
+                type="number"
+                min="0"
+                step="0.01"
+                value={employeeFormData.hourlyRate}
+                onChange={(event) =>
+                  setEmployeeFormData({ ...employeeFormData, hourlyRate: event.target.value })
                 }
                 placeholder={t.optional}
               />

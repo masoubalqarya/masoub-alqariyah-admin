@@ -74,10 +74,10 @@ export default function RestaurantsPage() {
   const openEdit = (restaurant) => {
     setEditingRestaurant(restaurant);
     setForm({
-      nameEn: restaurant.nameEn,
-      nameAr: restaurant.nameAr,
-      address: restaurant.address,
-      phone: restaurant.phone,
+      nameEn: restaurant.nameEn ?? "",
+      nameAr: restaurant.nameAr ?? "",
+      address: restaurant.address ?? "",
+      phone: String(restaurant.phone ?? ""),
       isActive: restaurant.isActive,
     });
     setLogoPreview(restaurant.logoImage || "");

@@ -212,6 +212,7 @@
  * @property {string} id
  * @property {string} displayName
  * @property {string | null} zkUserId
+ * @property {number | null} [hourlyRate] Current SAR per hour for lateness deductions
  * @property {string[]} [shiftIds] Zero to two attendance templates, one Fajr and one Maghrib
  * @property {string | null} [shiftId] Legacy original assignment for older records/corrections
  * @property {Object<string, {startOffsetMinutes: number, endOffsetMinutes: number}>} [shiftOffsets] Employee adjustments keyed by assigned shift template ID

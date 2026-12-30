@@ -1,4 +1,4 @@
-import help from "./help-ar";
+import help from "./help-ar.js";
 
 const ar = {
   sizePrice: "السعر الكامل للحجم (ر.س)",
@@ -57,8 +57,8 @@ const ar = {
   exportFilters: "مرشحات التقرير",
   reportFilter: "المرشح",
   reportValue: "القيمة",
-  exportDeductionNote: "وحدة الخصم",
-  deductionMinutesOnly: "يُحسب الخصم بالدقائق. لم يُحدد معدل خصم مالي.",
+  exportDeductionNote: "طريقة حساب الخصم",
+  deductionCalculation: "يُحسب مبلغ الخصم بضرب عدد الساعات الكاملة القابلة للخصم في أجر الساعة الحالي للموظف.",
   summaryTotal: "الإجمالي",
   zkUserId: "معرف الموظف في الجهاز",
   attendanceStatus: "حالة الحضور",
@@ -363,6 +363,7 @@ const ar = {
   employeeName: "اسم الموظف",
   addEmployee: "إضافة موظف",
   editEmployee: "تعديل موظف",
+  employeeHourlyRate: "أجر الساعة (ريال)",
   attendanceDeviceId: "رقم الموظف في جهاز الحضور",
   employeeAttendanceHint: "إدارة الموظفين وربطهم بجهاز الحضور.",
   noEmployees: "لم تتم إضافة موظفين بعد.",
@@ -457,7 +458,9 @@ const ar = {
   absentDays: "أيام الغياب",
   lateDays: "أيام التأخير",
   totalLateMinutes: "إجمالي دقائق التأخير",
-  deductibleMinutes: "الدقائق القابلة للخصم",
+  deductibleHours: "الساعات القابلة للخصم",
+  monthlyDeductionSar: "الخصم الشهري (ريال)",
+  hourlyRateNotSet: "أجر الساعة غير محدد",
   deductionStatus: "حالة الخصم",
   deductionApplies: "ينطبق الخصم",
   noDeduction: "لا خصم",
@@ -482,7 +485,7 @@ const ar = {
   prayerCountry: "دولة الصلاة",
   prayerMethod: "طريقة الحساب",
   deductionPolicyExplanation:
-    "عند بلوغ حد التأخير، تصبح جميع دقائق التأخير قابلة للخصم. لا يُحسب مبلغ مالي.",
+    "عند بلوغ حد التأخير، تصبح جميع دقائق التأخير قابلة للخصم. حدّد أجر الساعة لكل موظف من المستخدمين ← الموظفين.",
   invalidShiftConfiguration:
     "أدخل اسمي الوردية ووقت انتهاء وتعديلات وفترة سماح صحيحة.",
   invalidAttendancePolicy: "أدخل حداً وموقعاً وطريقة حساب صحيحة.",

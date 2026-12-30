@@ -13,12 +13,13 @@ export async function createAttendanceWorkbook({ rows, events, range, locale, t 
     result.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } };
     return result;
   };
-  const fields = ["workingDays", "scheduledShifts", "presentShifts", "absentShifts", "lateShifts", "totalLateMinutes", "deductibleMinutes"];
-  const summary = sheet(t.exportSummary, [t.employee, t.zkUserId, ...fields.map((field) => t[field]), t.monthlyLateThreshold, t.deductionStatus]);
+  const fields = ["workingDays", "scheduledShifts", "presentShifts", "absentShifts", "lateShifts", "totalLateMinutes", "deductibleHours"];
+  const summary = sheet(t.exportSummary, [t.employee, t.zkUserId, ...fields.map((field) => t[field]), t.monthlyDeductionSar, t.monthlyLateThreshold, t.deductionStatus]);
+  summary.getColumn(fields.length + 3).numFmt = "0.00";
   const details = sheet(t.exportRecords, [t.employee, t.selectedDate, t.assignedShift, t.expectedStart, t.ends, t.firstPunch, t.lastPunch, t.attendanceStatus, t.rawLateMinutes, t.totalLateMinutes, t.waivedMinutes, t.adjustmentReason]);
   const punches = sheet(t.exportPunches, [t.employee, t.zkUserId, t.punchTime, t.punchSource]);
   for (const { employee, summary: totals, days } of rows) {
-    summary.addRow([employee.displayName, String(employee.zkUserId ?? ""), ...fields.map((field) => totals[field]), totals.thresholdMinutes, totals.deductionApplies ? t.deductionApplies : t.noDeduction]);
+    summary.addRow([employee.displayName, String(employee.zkUserId ?? ""), ...fields.map((field) => totals[field]), totals.monthlyDeductionSar ?? t.hourlyRateNotSet, totals.thresholdMinutes, totals.deductionApplies ? t.deductionApplies : t.noDeduction]);
     for (const day of days) {
       details.addRow([employee.displayName, day.shiftDate, locale === "ar" ? day.shift?.nameAr : day.shift?.nameEn, timeLabel(day.expectedStart), timeLabel(day.expectedEnd), timeLabel(day.firstPunch), timeLabel(day.lastPunch), t[day.status] || day.status, day.rawLateMinutes ?? day.lateMinutes, day.lateMinutes, day.override?.waivedLateMinutes || 0, day.override?.reason || ""]);
     }
@@ -28,9 +29,13 @@ export async function createAttendanceWorkbook({ rows, events, range, locale, t 
       punches.addRow([employee.displayName, String(employee.zkUserId), event.eventTimeRaw, event.source || ""]);
     }
   }
-  summary.addRow([t.summaryTotal, "", ...fields.map((field) => rows.reduce((sum, row) => sum + row.summary[field], 0)), "", ""]).font = { bold: true };
+  const amounts = rows.map(({ summary }) => summary.monthlyDeductionSar);
+  const totalDeduction = amounts.includes(null)
+    ? t.hourlyRateNotSet
+    : Number(amounts.reduce((sum, amount) => sum + amount, 0).toFixed(2));
+  summary.addRow([t.summaryTotal, "", ...fields.map((field) => rows.reduce((sum, row) => sum + row.summary[field], 0)), totalDeduction, "", ""]).font = { bold: true };
   const filters = sheet(t.exportFilters, [t.reportFilter, t.reportValue]);
-  filters.addRows([[t.reportStartDate, range.start], [t.reportEndDate, range.end], [t.reportEmployees, rows.map((row) => row.employee.displayName).join("، ")], [t.exportDeductionNote, t.deductionMinutesOnly], [t.completedWorkingDaysOnly, true]]);
+  filters.addRows([[t.reportStartDate, range.start], [t.reportEndDate, range.end], [t.reportEmployees, rows.map((row) => row.employee.displayName).join("، ")], [t.exportDeductionNote, t.deductionCalculation], [t.completedWorkingDaysOnly, true]]);
   return book;
 }
 

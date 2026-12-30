@@ -54,6 +54,7 @@ import {
   timeLabel,
 } from "@/lib/attendance/calculations";
 import { useI18n } from "@/lib/i18n";
+import { formatSAR } from "@/lib/utils";
 
 // Display times in the attendance table using Riyadh local time and AM/PM.
 function tableTimeLabel(date) {
@@ -407,6 +408,7 @@ export default function AttendancePage() {
           summary: summarizePeriodAttendance(
             days,
             settings.monthlyLateThresholdMinutes,
+            employee.hourlyRate,
           ),
         };
       }),
@@ -584,7 +586,8 @@ export default function AttendancePage() {
       summary.absentShifts,
       summary.lateShifts,
       summary.totalLateMinutes,
-      summary.deductibleMinutes,
+      summary.deductibleHours,
+      summary.monthlyDeductionSar === null ? t.hourlyRateNotSet : formatSAR(summary.monthlyDeductionSar),
       summary.deductionApplies ? (
         <Badge key="deduct" className="bg-amber-100 text-amber-800">
           {t.deductionApplies}
@@ -812,6 +815,7 @@ export default function AttendancePage() {
               {t.completedWorkingDaysOnly}
             </span>
           </div>
+          <p className="text-sm text-muted-foreground">{t.deductionCalculation}</p>
           {!rangeValid ? (
             <p className="text-sm text-destructive">{t.invalidReportRange}</p>
           ) : (
@@ -825,7 +829,8 @@ export default function AttendancePage() {
                 t.absentShifts,
                 t.lateShifts,
                 t.totalLateMinutes,
-                t.deductibleMinutes,
+                t.deductibleHours,
+                t.monthlyDeductionSar,
                 t.deductionStatus,
               ]}
               rows={monthlyTableRows}
@@ -858,8 +863,12 @@ export default function AttendancePage() {
                   {selectedMonthly.summary.totalLateMinutes} ·{" "}
                   {t.monthlyLateThreshold}:{" "}
                   {selectedMonthly.summary.thresholdMinutes} ·{" "}
-                  {t.deductibleMinutes}:{" "}
-                  {selectedMonthly.summary.deductibleMinutes}
+                  {t.deductibleHours}:{" "}
+                  {selectedMonthly.summary.deductibleHours} ·{" "}
+                  {t.monthlyDeductionSar}:{" "}
+                  {selectedMonthly.summary.monthlyDeductionSar === null
+                    ? t.hourlyRateNotSet
+                    : formatSAR(selectedMonthly.summary.monthlyDeductionSar)}
                 </p>
                 {selectedMonthly.days.map((day) => (
                   <div
